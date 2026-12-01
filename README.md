@@ -1,18 +1,33 @@
 # MAME Project
 
-Original arcade-style games made with [Godot](https://godotengine.org/), to be played on an arcade cabinet next to MAME games.
+Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/), to be played on an arcade cabinet next to the other MAME games.
 
-**Note:** MAME emulates existing hardware and cannot run Godot games. The games here are native Linux programs, meant to be started from the same front-end that starts MAME.
+## Games
 
-## Target (planned)
+| Game | Platform | Status |
+|---|---|---|
+| [Tin Sparrows](games/tin-sparrows/) - top-down squad shooter, 3 missions | Sega Mega Drive / Genesis | First playable version, tested in MAME 0.289 on Windows |
 
-- Cabinet running GroovyArcade (Linux) with the Attract-Mode Plus front-end
-- Joystick, buttons, coin and start controls
-- Low resolution (320x240 to start with) for a CRT monitor
+## Platform
 
-**Status:** just created, no games yet. Godot export, video modes and graphics card support still have to be tested on the cabinet.
+MAME emulates existing hardware, so games are written for a machine it emulates: Mega Drive, built with [SGDK](https://github.com/Stephane-D/SGDK) and run as the `genesis` system (60 Hz, no BIOS needed). The earlier plan to use Godot was dropped because MAME cannot run Godot games.
+
+## Target
+
+- MAME 0.289 on the PC; GroovyMAME 0.289 on the cabinet (GroovyArcade, Attract-Mode Plus)
+- Joystick, three buttons and start. A Mega Drive has no coin input.
+
+**Not tested yet:** the cabinet. See [how to install on the cabinet](frontend/README.md).
 
 ## Layout
 
-- `games/` - one Godot project per game
-- `frontend/` - files to add the games to Attract-Mode Plus
+- `games/` - one folder per game
+- `frontend/` - how to install the games on the cabinet
+- `games/<game>/release/` - ready-made ROMs
+- `tools/` - local SGDK and Java (not in the repository)
+
+## Setup (Windows)
+
+1. Extract [SGDK 2.11](https://github.com/Stephane-D/SGDK/releases/tag/v2.11) into `tools/sgdk/`.
+2. Extract a Java 21 runtime (for example Eclipse Temurin JRE) into `tools/jre/`.
+3. Install Python 3 with Pillow.

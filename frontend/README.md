@@ -2,16 +2,23 @@
 
 Target: GroovyArcade with GroovyMAME 0.289 and Attract-Mode Plus. No BIOS is needed.
 
-## 1. Copy the ROM
+## 1. Copy the ROMs
 
-The file is [tinsparrows.bin](../games/tin-sparrows/release/tinsparrows.bin). Keep it outside the MAME ROM folder, for example:
+| Game | File | Name on the cabinet |
+|---|---|---|
+| Tin Sparrows | [tinsparrows.bin](../games/tin-sparrows/release/tinsparrows.bin) | `tinsparrows.bin` |
+| Dune Spikers | [dunespikers.bin](../games/dune-spikers/release/dunespikers.bin) | `dunespikers.bin` |
+| Noggin Volley | [nogginvolley.bin](../games/noggin-volley/release/nogginvolley.bin) | `nogginvolley.bin` |
+| Rooftop Rivals | [rooftoprivals.bin](../games/rooftop-rivals/release/rooftoprivals.bin) | `rooftoprivals.bin` |
+
+Keep them outside the MAME ROM folder:
 
 ```
 mkdir -p /home/arcade/shared/roms/homebrew
-cp tinsparrows.bin /home/arcade/shared/roms/homebrew/
+cp *.bin /home/arcade/shared/roms/homebrew/
 ```
 
-## 2. Try it from a terminal
+## 2. Try each one from a terminal
 
 ```
 groovymame genesis -cart /home/arcade/shared/roms/homebrew/tinsparrows.bin
@@ -20,11 +27,11 @@ groovymame genesis -cart /home/arcade/shared/roms/homebrew/tinsparrows.bin
 Use the cabinet's own MAME command if it differs. Check:
 
 - the game starts and the picture fits the monitor
-- joystick, three buttons (A fire, B grenade, C hold aim) and start
+- joystick, buttons A, B, C and start (and the second player's controls)
 - sound
 - how to quit back to the front-end
 
-## 3. Add it to Attract-Mode Plus (only if step 2 works)
+## 3. Add it to Attract-Mode Plus (only for the games that passed step 2)
 
 Add a separate emulator, so the existing MAME list is not touched. Back up the Attract-Mode Plus configuration first. Copy an existing file in the Attract-Mode Plus `emulators` folder as a model and set:
 

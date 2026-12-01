@@ -6,7 +6,10 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 
 | Game | Platform | Status |
 |---|---|---|
-| [Tin Sparrows](games/tin-sparrows/) - top-down squad shooter, 3 missions | Sega Mega Drive / Genesis | First playable version, tested in MAME 0.289 on Windows |
+| [Tin Sparrows](games/tin-sparrows/) - top-down squad shooter, 3 missions | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Dune Spikers](games/dune-spikers/) - two-a-side beach volleyball | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Noggin Volley](games/noggin-volley/) - one-against-one head volley in CGA colours | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Rooftop Rivals](games/rooftop-rivals/) - turn-based flower pot duel across the roofs | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 
 ## Platform
 

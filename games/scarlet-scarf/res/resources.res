@@ -4,4 +4,10 @@ IMAGE screen2 "screen2.png" NONE ALL
 IMAGE screen3 "screen3.png" NONE ALL
 IMAGE screen4 "screen4.png" NONE ALL
 IMAGE screen5 "screen5.png" NONE ALL
+IMAGE screen6 "screen6.png" NONE ALL
+IMAGE screen7 "screen7.png" NONE ALL
+IMAGE screen8 "screen8.png" NONE ALL
+IMAGE screen9 "screen9.png" NONE ALL
+IMAGE screen10 "screen10.png" NONE ALL
+IMAGE screen11 "screen11.png" NONE ALL
 SPRITE spr_hero "hero.png" 6 8 NONE 0

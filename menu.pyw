@@ -26,6 +26,8 @@ GAMES = [
      "La gatta nel vicolo. Frecce, Ctrl o su salto, giù+Ctrl scendi, 1 start."),
     ("Sigil Spire", "sigil-spire", "sigilspire", "genesis",
      "Mondi sospesi, 50 stanze collegate. Frecce, Ctrl salto, Alt congela, Spazio piuma, 1 start."),
+    ("Scarlet Scarf", "scarlet-scarf", "scarletscarf", "genesis",
+     "PROTOTIPO platform. Frecce corsa, Alt passo cauto, Ctrl salto, su scala, giu scendi, 1 start."),
 ]
 
 BACK, FRONT, MARK = "#101018", "#e8e8f0", "#ffd028"

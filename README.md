@@ -12,6 +12,7 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Rooftop Rivals](games/rooftop-rivals/) - turn-based flower pot duel across the roofs | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Midnight Moggy](games/midnight-moggy/) - alley platformer with rooms to win | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Sigil Spire](games/sigil-spire/) - isometric adventure, 5 worlds of 10 connected rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Scarlet Scarf](games/scarlet-scarf/) - adventure platformer, work in progress (12 screens) | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
 
 Every game can be played by two: press Start on pad 2.
 

@@ -34,7 +34,7 @@ u16 health;
 static s16 row;              // floor the hero stands on or last left
 static s16 ledgeX, ledgeRow; // edge being held
 static s16 screen = -1;
-static s32 checkX, checkY;
+static s32 checkX;
 static s16 checkRow;
 static u16 pad, pressed, previous;
 static Sprite *hero;
@@ -270,6 +270,12 @@ static bool airborne(void)
 static void update(void)
 {
     stateTime++;
+    // The torches flicker by cycling one colour of the palette.
+    if (!(stateTime & 3))
+    {
+        static const u16 FLAME[3] = { 0x024E, 0x028E, 0x02CE };
+        PAL_setColor(13, FLAME[(stateTime >> 2) % 3]);
+    }
     switch (state)
     {
         case S_TITLE:

@@ -11,7 +11,7 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Noggin Volley](games/noggin-volley/) - one-against-one head volley in CGA colours | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Rooftop Rivals](games/rooftop-rivals/) - turn-based flower pot duel across the roofs | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Midnight Moggy](games/midnight-moggy/) - alley platformer with rooms to win | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
-| [Sigil Spire](games/sigil-spire/) - isometric puzzle platformer, 5 worlds of 10 rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Sigil Spire](games/sigil-spire/) - isometric adventure, 5 worlds of 10 connected rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 
 Every game can be played by two: press Start on pad 2.
 

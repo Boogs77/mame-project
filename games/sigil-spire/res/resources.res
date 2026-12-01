@@ -1,4 +1,5 @@
 IMAGE floor_img "floor.png" NONE ALL
+PALETTE pal_things "hero.png"
 
 IMAGE room00 "room00.png" NONE ALL
 IMAGE room01 "room01.png" NONE ALL
@@ -50,13 +51,3 @@ IMAGE room46 "room46.png" NONE ALL
 IMAGE room47 "room47.png" NONE ALL
 IMAGE room48 "room48.png" NONE ALL
 IMAGE room49 "room49.png" NONE ALL
-
-SPRITE spr_block "block.png" 4 4 NONE 0
-SPRITE spr_crate "crate.png" 4 4 NONE 0
-SPRITE spr_plate "plate.png" 4 2 NONE 0
-SPRITE spr_rune "rune.png" 2 2 NONE 0
-SPRITE spr_scroll "scroll.png" 2 2 NONE 0
-SPRITE spr_door "door.png" 4 6 NONE 0
-SPRITE spr_slime "slime.png" 3 2 NONE 0
-SPRITE spr_ghost "ghost.png" 3 3 NONE 0
-SPRITE spr_hero "hero.png" 3 4 NONE 0

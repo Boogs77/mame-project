@@ -135,14 +135,17 @@ def midnight_moggy():
 
 
 def sigil_spire():
-    img = gradient((16, 8, 40), (96, 24, 96))
-    cube = sprite("sigil-spire", "block.png", 32, 32)
-    for x, y in ((6, 58), (22, 66), (6, 42), (266, 66), (282, 58)):
-        img.alpha_composite(cube, (x, y))
-    img.alpha_composite(sprite("sigil-spire", "hero.png", 24, 32), (8, 14))
-    img.alpha_composite(sprite("sigil-spire", "ghost.png", 24, 24, scale=2), (262, 8))
-    img.alpha_composite(sprite("sigil-spire", "rune.png", 16, 16), (290, 42))
-    title(img, "SIGIL SPIRE", (248, 208, 48), (80, 20, 90), 42, margin=130)
+    img = gradient((16, 12, 48), (40, 24, 96))
+    room = Image.open(GAMES / "sigil-spire" / "res" / "room09.png").convert("RGB")
+    mask = Image.new("L", room.size)
+    mask.putdata([0 if v in (1, 8) else 255 for v in Image.open(GAMES / "sigil-spire" / "res" / "room09.png").getdata()])
+    scene = room.convert("RGBA")
+    scene.putalpha(mask)
+    part = scene.crop((32, 40, 288, 224)).resize((125, 90), Image.NEAREST)
+    img.alpha_composite(part, (0, 0))
+    img.alpha_composite(part.transpose(Image.FLIP_LEFT_RIGHT), (W - 125, 0))
+    img.alpha_composite(sprite("sigil-spire", "hero.png", 24, 32), (149, 56))
+    title(img, "SIGIL SPIRE", (248, 208, 48), (80, 20, 90), 32, margin=130)
     return img
 
 

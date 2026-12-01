@@ -7,6 +7,16 @@
 #define WORLDS 5
 #define PER_WORLD 10
 #define ROOM_COUNT (WORLDS * PER_WORLD)
+#define NO_ROOM 255
 
-extern const u8 rooms[ROOM_COUNT][GRID * GRID];
+typedef struct
+{
+    u8 ground[GRID * GRID];
+    u8 objects[GRID * GRID];
+    u8 links[4]; // neighbouring room of the same world, by side
+    u8 startX, startY;
+} Room;
+
+extern const Room rooms[ROOM_COUNT];
+extern const u16 worldSigils[WORLDS];
 #endif

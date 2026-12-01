@@ -25,7 +25,7 @@ GAMES = [
     ("Midnight Moggy", "midnight-moggy", "midnightmoggy", "genesis",
      "La gatta nel vicolo. Frecce, Ctrl o su salto, giù+Ctrl scendi, 1 start."),
     ("Sigil Spire", "sigil-spire", "sigilspire", "genesis",
-     "Torre isometrica, 50 stanze. Frecce, Ctrl salto, Alt congela, Spazio piuma, 1 start."),
+     "Mondi sospesi, 50 stanze collegate. Frecce, Ctrl salto, Alt congela, Spazio piuma, 1 start."),
 ]
 
 BACK, FRONT, MARK = "#101018", "#e8e8f0", "#ffd028"

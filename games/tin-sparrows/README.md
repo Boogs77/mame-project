@@ -18,8 +18,13 @@ mame genesis -cart <full path to>/release/tinsparrows.bin
 | Hold aim (walk while firing the same way) | C | Space |
 | Start / pause | Start | 1 |
 
+## Duel (two players)
+
+Press Start on pad 2 at the title screen: one soldier each on a single screen, same buttons. The first to 5 wins.
+
 ## Rules
 
+- A yellow arrow points to the nearest hut, then to the nearest foe.
 - 3 missions. Win by destroying all huts and defeating all foes.
 - One hit takes down a soldier; the next one in line takes the lead.
 - Huts fall only to grenades and keep sending out foes until destroyed. Grenades hurt your own squad too.

@@ -1,0 +1,7 @@
+#Name;Title;Emulator;CloneOf;Year;Manufacturer;Category;Players;Rotation;Control;Status;DisplayCount;DisplayType;AltRomname;AltTitle;Extra;Buttons
+tinsparrows;Tin Sparrows;Homebrew;;2026;Classic Arcade;Shooter;2;0;joystick (8-way);good;1;raster;;;;3
+dunespikers;Dune Spikers;Homebrew;;2026;Classic Arcade;Sports;2;0;joystick (8-way);good;1;raster;;;;3
+nogginvolley;Noggin Volley;Homebrew;;2026;Classic Arcade;Sports;2;0;joystick (8-way);good;1;raster;;;;3
+rooftoprivals;Rooftop Rivals;Homebrew;;2026;Classic Arcade;Artillery;2;0;joystick (8-way);good;1;raster;;;;3
+midnightmoggy;Midnight Moggy;Homebrew;;2026;Classic Arcade;Platform;2;0;joystick (8-way);good;1;raster;;;;3
+sigilspire;Sigil Spire;Homebrew;;2026;Classic Arcade;Puzzle;2;0;joystick (8-way);good;1;raster;;;;3

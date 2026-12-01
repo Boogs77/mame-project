@@ -25,7 +25,7 @@
 #define START_NADES 4
 #define MAX_NADE_STOCK 12
 
-typedef enum { ST_TITLE, ST_BRIEF, ST_PLAY, ST_PAUSE, ST_CLEAR, ST_FAILED, ST_OVER, ST_WON } State;
+typedef enum { ST_TITLE, ST_BRIEF, ST_PLAY, ST_PAUSE, ST_CLEAR, ST_FAILED, ST_OVER, ST_WON, ST_DUEL, ST_DUELOVER } State;
 
 typedef struct
 {
@@ -83,6 +83,14 @@ static s16 camX, camY, drawnX, drawnY;
 static s16 trailX[TRAIL_LEN], trailY[TRAIL_LEN];
 static u16 trailHead;
 static u16 pad, pressed;
+static Sprite *sprArrow;
+static u16 hintTime, hintHuts;
+static u16 pad2, pressed2;
+
+#define DUEL_WINS 5
+u8 duelScore[2];
+static u16 duelPause, duelRestock;
+static u8 duelNades[2];
 static u16 hudCache[5];
 static u16 sfxShot, sfxBoom, sfxPick;
 
@@ -712,6 +720,194 @@ static void drawHud(void)
     VDP_drawTextBG(WINDOW, line, 1, 0);
 }
 
+static void loadLevel(u16 n);
+
+// ------------------------------------------------------------------ guidance
+static void hint(const char *text)
+{
+    VDP_clearTextBG(BG_A, 0, 26, 40);
+    VDP_drawTextBG(BG_A, text, (40 - strlen(text)) / 2, 26);
+    hintTime = 300;
+}
+
+// An arrow shows where the nearest hut is; once all huts are gone, the nearest foe.
+static void guide(void)
+{
+    const Unit *head = leader();
+    if (hintTime && !--hintTime) VDP_clearTextBG(BG_A, 0, 26, 40);
+    if (hintHuts && !hutsLeft()) hint("HUTS DOWN! NOW CLEAR THE FOES");
+    hintHuts = hutsLeft();
+
+    s16 bestX = 0, bestY = 0, best = 0x7fff;
+    if (head)
+    {
+        for (u16 i = 0; i < MAX_HUTS; i++)
+        {
+            if (!huts[i].alive) continue;
+            const s16 x = huts[i].x * 16 + 16, y = huts[i].y * 16 + 16;
+            const s16 d = absolute(x - PIX(head->x)) + absolute(y - PIX(head->y));
+            if (d < best) best = d, bestX = x, bestY = y;
+        }
+        if (best == 0x7fff)
+            for (u16 i = 0; i < MAX_FOES; i++)
+            {
+                if (!foes[i].alive) continue;
+                const s16 x = PIX(foes[i].x), y = PIX(foes[i].y);
+                const s16 d = absolute(x - PIX(head->x)) + absolute(y - PIX(head->y));
+                if (d < best) best = d, bestX = x, bestY = y;
+            }
+    }
+    if (best == 0x7fff)
+    {
+        SPR_setVisibility(sprArrow, HIDDEN);
+        return;
+    }
+    const s16 sx = bestX - camX, sy = bestY - camY;
+    const bool onScreen = sx > 8 && sx < SCREEN_W - 8 && sy > 40 && sy < SCREEN_H - 8;
+    if (onScreen)
+    {
+        // Bobbing just above the target.
+        SPR_setAnimAndFrame(sprArrow, 0, 4);
+        SPR_setPosition(sprArrow, sx - 8, sy - 36 + ((stateTime >> 3) & 3));
+    }
+    else
+    {
+        SPR_setAnimAndFrame(sprArrow, 0, dirTowards(bestX - PIX(head->x), bestY - PIX(head->y)));
+        SPR_setPosition(sprArrow, clamp(sx - 8, 6, SCREEN_W - 22), clamp(sy - 8, 14, SCREEN_H - 30));
+    }
+    SPR_setVisibility(sprArrow, VISIBLE);
+}
+
+// ------------------------------------------------------------------ duel
+// One soldier each on a single screen: squad[0] is player 1, foes[0] player 2.
+static void duelStatus(void)
+{
+    char line[48];
+    sprintf(line, "BLUE %u  BOMB %u       RED %u  BOMB %u", duelScore[0], duelNades[0], duelScore[1], duelNades[1]);
+    VDP_drawTextBG(WINDOW, line, 3, 0);
+}
+
+static void duelRound(void)
+{
+    Unit *a = &squad[0], *b = &foes[0];
+    a->x = SUB(camX + 40);
+    a->y = SUB(camY + 120);
+    a->dir = 2;
+    b->x = SUB(camX + 280);
+    b->y = SUB(camY + 120);
+    b->dir = 6;
+    a->alive = b->alive = TRUE;
+    a->down = b->down = 0;
+    a->timer = b->timer = 0;
+    for (u16 i = 0; i < MAX_SHOTS; i++) shots[i].life = 0;
+    for (u16 i = 0; i < MAX_FOE_SHOTS; i++) foeShots[i].life = 0;
+    for (u16 i = 0; i < MAX_NADES; i++) nades[i].life = 0;
+    duelNades[0] = duelNades[1] = 3;
+    duelPause = 0;
+    duelRestock = 0;
+    shield = 60;
+    duelStatus();
+}
+
+static void duelStart(void)
+{
+    loadLevel(0);
+    for (u16 i = 0; i < SQUAD_SIZE; i++) squad[i].alive = FALSE;
+    for (u16 i = 0; i < MAX_FOES; i++) foes[i].alive = foes[i].down = 0;
+    for (u16 i = 0; i < MAX_HUTS; i++) huts[i].alive = FALSE;
+    for (u16 i = 0; i < MAX_CRATES; i++) crates[i].alive = FALSE;
+    duelScore[0] = duelScore[1] = 0;
+    // The arena is the open ground around the starting point.
+    camX = (MAP_W * 16 - SCREEN_W) / 2;
+    camY = MAP_H * 16 - SCREEN_H - 8;
+    drawScreen();
+    scrollMap();
+    clearHud();
+    state = ST_DUEL;
+    stateTime = 0;
+    VDP_clearPlane(BG_A, TRUE);
+    duelRound();
+}
+
+static void duelist(Unit *u, u16 index, u16 held, u16 hit)
+{
+    if (!u->alive) return;
+    s16 dx = 0, dy = 0;
+    if (held & BUTTON_LEFT) dx = -1;
+    if (held & BUTTON_RIGHT) dx = 1;
+    if (held & BUTTON_UP) dy = -1;
+    if (held & BUTTON_DOWN) dy = 1;
+    if (dx || dy)
+    {
+        if (!(held & BUTTON_C)) u->dir = dirTowards(dx, dy);
+        const s16 speed = (dx && dy) ? 14 : 20;
+        const s16 oldX = u->x, oldY = u->y;
+        if (moveUnit(u, dx * speed, dy * speed)) u->anim++;
+        // Nobody leaves the screen.
+        const s16 sx = PIX(u->x) - camX, sy = PIX(u->y) - camY;
+        if (sx < 8 || sx > SCREEN_W - 8) u->x = oldX;
+        if (sy < 18 || sy > SCREEN_H - 10) u->y = oldY;
+    }
+    if (u->timer) u->timer--;
+    if ((held & BUTTON_A) && !u->timer)
+    {
+        if (index) fireShot(foeShots, MAX_FOE_SHOTS, u, SUB(4), 70);
+        else fireShot(shots, MAX_SHOTS, u, SUB(4), 70);
+        u->timer = 16;
+    }
+    if ((hit & BUTTON_B) && duelNades[index] && !nades[index].life)
+    {
+        nadeStock = 1;
+        // Each player owns one grenade slot.
+        Shot *g = &nades[index];
+        g->x = u->x;
+        g->y = u->y;
+        g->vx = DIR_X[u->dir] * (DIR_Y[u->dir] ? 28 : 40);
+        g->vy = DIR_Y[u->dir] * (DIR_X[u->dir] ? 28 : 40);
+        g->life = 36;
+        duelNades[index]--;
+        duelStatus();
+    }
+}
+
+static void duelUpdate(void)
+{
+    if (shield) shield--;
+    duelist(&squad[0], 0, pad, pressed);
+    duelist(&foes[0], 1, pad2, pressed2);
+    if (shield) // nobody can be hurt while protected
+    {
+        for (u16 i = 0; i < MAX_SHOTS; i++) shots[i].life = 0;
+        for (u16 i = 0; i < MAX_FOE_SHOTS; i++) foeShots[i].life = 0;
+    }
+    updateShots();
+    if (++duelRestock > 360)
+    {
+        duelRestock = 0;
+        for (u16 i = 0; i < 2; i++)
+            if (duelNades[i] < 3) duelNades[i]++;
+        duelStatus();
+    }
+    if (!squad[0].alive || !foes[0].alive)
+    {
+        if (!duelPause) duelPause = 100;
+        else if (!--duelPause)
+        {
+            if (!foes[0].alive && squad[0].alive) duelScore[0]++;
+            if (!squad[0].alive && foes[0].alive) duelScore[1]++;
+            duelStatus();
+            if (duelScore[0] >= DUEL_WINS || duelScore[1] >= DUEL_WINS)
+            {
+                state = ST_DUELOVER;
+                stateTime = 0;
+                VDP_drawTextBG(BG_A, duelScore[0] > duelScore[1] ? "BLUE WINS THE DUEL" : "RED WINS THE DUEL", 11, 12);
+            }
+            else duelRound();
+        }
+    }
+    drawSprites();
+}
+
 // ------------------------------------------------------------------ states
 static Sprite *addSprite(const SpriteDefinition *def, u16 pal)
 {
@@ -750,6 +946,8 @@ static void loadLevel(u16 n)
     for (u16 i = 0; i < MAX_BOOMS; i++) SPR_setDepth(booms[i].spr, SPR_MIN_DEPTH);
     for (u16 i = 0; i < MAX_NADES; i++) SPR_setDepth(nades[i].spr, SPR_MIN_DEPTH);
     for (u16 i = 0; i < MAX_CRATES; i++) SPR_setDepth(crates[i].spr, 0);
+    sprArrow = addSprite(&spr_arrow, PAL3);
+    SPR_setDepth(sprArrow, SPR_MIN_DEPTH);
 
     for (u16 i = 0; i < lv->hutCount; i++)
     {
@@ -796,6 +994,7 @@ static void enterState(State next)
             VDP_drawTextBG(BG_A, "A       FIRE", 12, 15);
             VDP_drawTextBG(BG_A, "B       GRENADE", 12, 17);
             VDP_drawTextBG(BG_A, "C       HOLD AIM", 12, 19);
+            centred("START ON PAD 2: DUEL", 21);
             break;
         case ST_BRIEF:
             clearHud();
@@ -803,11 +1002,13 @@ static void enterState(State next)
             sprintf(line, "MISSION %u", level + 1);
             centred(line, 4);
             centred(levels[level].name, 6);
-            centred("BLOW UP EVERY HUT", 10);
+            centred("BLOW UP EVERY HUT WITH B", 10);
             centred("LEAVE NO FOE STANDING", 12);
             break;
         case ST_PLAY:
             memset(hudCache, 0xff, sizeof(hudCache));
+            hintHuts = hutsLeft();
+            hint("FOLLOW THE ARROW - B BLOWS UP HUTS");
             break;
         case ST_PAUSE:
             centred("PAUSE", 13);
@@ -827,6 +1028,9 @@ static void enterState(State next)
             centred("GAME OVER", 12);
             sprintf(line, "SCORE %06lu", score);
             centred(line, 15);
+            break;
+        case ST_DUEL:
+        case ST_DUELOVER:
             break;
         case ST_WON:
             centred("EVERY HEDGE IS QUIET", 10);
@@ -855,6 +1059,7 @@ static void play(void)
     updateCamera();
     drawSprites();
     drawHud();
+    guide();
 }
 
 static void tick(void)
@@ -869,6 +1074,11 @@ static void tick(void)
             {
                 setRandomSeed(stateTime);
                 newGame();
+            }
+            else if (pressed2 & BUTTON_START)
+            {
+                setRandomSeed(stateTime);
+                duelStart();
             }
             break;
         case ST_BRIEF:
@@ -911,6 +1121,12 @@ static void tick(void)
         case ST_FAILED:
             if (stateTime > 180) enterState(ST_BRIEF);
             break;
+        case ST_DUEL:
+            duelUpdate();
+            break;
+        case ST_DUELOVER:
+            if (stateTime > 360 || (stateTime > 90 && ((pressed | pressed2) & BUTTON_START))) enterState(ST_TITLE);
+            break;
         case ST_OVER:
         case ST_WON:
             if (stateTime > 360 || (stateTime > 90 && (pressed & BUTTON_START))) enterState(ST_TITLE);
@@ -936,12 +1152,15 @@ int main(bool hardReset)
     PSG_reset();
     enterState(ST_TITLE);
 
-    u16 previous = 0;
+    u16 previous = 0, previous2 = 0;
     while (TRUE)
     {
         pad = JOY_readJoypad(JOY_1);
         pressed = pad & ~previous;
         previous = pad;
+        pad2 = JOY_readJoypad(JOY_2);
+        pressed2 = pad2 & ~previous2;
+        previous2 = pad2;
 
         tick();
         soundUpdate();

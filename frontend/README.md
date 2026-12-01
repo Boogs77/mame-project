@@ -1,5 +1,7 @@
 # Installing on the cabinet (not tested yet)
 
+The quickest way is the package in [cabinet/](../cabinet/LEGGIMI.md). The steps below do the same by hand.
+
 Target: GroovyArcade with GroovyMAME 0.289 and Attract-Mode Plus. No BIOS is needed.
 
 ## 1. Copy the ROMs
@@ -43,3 +45,12 @@ system               Sega Genesis
 ```
 
 Then generate the romlist for it and add a display.
+
+## Previews and marquees
+
+`artwork/snap/<romname>.png` are in-game screenshots and `artwork/marquee/<romname>.png` are the name banners (`python make_marquees.py` redraws them). The file names match the ROM names, so in Attract-Mode Plus point the new emulator's artwork entries to these two folders:
+
+```
+artwork    snap       <path>/artwork/snap
+artwork    marquee    <path>/artwork/marquee
+```

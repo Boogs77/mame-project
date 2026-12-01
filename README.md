@@ -10,6 +10,14 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Dune Spikers](games/dune-spikers/) - two-a-side beach volleyball | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Noggin Volley](games/noggin-volley/) - one-against-one head volley in CGA colours | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Rooftop Rivals](games/rooftop-rivals/) - turn-based flower pot duel across the roofs | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Midnight Moggy](games/midnight-moggy/) - alley platformer with rooms to win | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+| [Sigil Spire](games/sigil-spire/) - isometric puzzle platformer, 5 worlds of 10 rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
+
+Every game can be played by two: press Start on pad 2.
+
+## Game menu (Windows)
+
+Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow; set `MAMEDIR` if MAME is not in `Documents\Mostro\mame0289b_x64`. It is driven by mouse and keyboard only.
 
 ## Platform
 
@@ -25,7 +33,9 @@ MAME emulates existing hardware, so games are written for a machine it emulates:
 ## Layout
 
 - `games/` - one folder per game
-- `frontend/` - how to install the games on the cabinet
+- `frontend/` - how to install the games on the cabinet, previews and marquees
+- `menu.pyw` - the Windows game menu
+- `cabinet/` - ready-to-copy package with install script (rebuild it with `python frontend/make_cabinet.py`)
 - `games/<game>/release/` - ready-made ROMs
 - `tools/` - local SGDK and Java (not in the repository)
 

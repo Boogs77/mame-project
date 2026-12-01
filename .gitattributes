@@ -2,3 +2,4 @@
 *.cmd text eol=crlf
 *.bin binary
 *.png binary
+cabinet/Homebrew.txt text eol=lf

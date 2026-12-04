@@ -10,4 +10,5 @@ IMAGE screen8 "screen8.png" NONE ALL
 IMAGE screen9 "screen9.png" NONE ALL
 IMAGE screen10 "screen10.png" NONE ALL
 IMAGE screen11 "screen11.png" NONE ALL
-SPRITE spr_hero "hero.png" 6 8 NONE 0
+IMAGE screen12 "screen12.png" NONE ALL
+SPRITE spr_hero "hero.png" 8 8 NONE 0

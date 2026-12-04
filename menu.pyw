@@ -27,7 +27,7 @@ GAMES = [
     ("Sigil Spire", "sigil-spire", "sigilspire", "genesis",
      "Mondi sospesi, 50 stanze collegate. Frecce, Ctrl salto, Alt congela, Spazio piuma, 1 start."),
     ("Scarlet Scarf", "scarlet-scarf", "scarletscarf", "genesis",
-     "PROTOTIPO platform. Frecce corsa, Alt passo cauto, Ctrl salto, su scala, giu scendi, 1 start."),
+     "PROTOTIPO platform. Frecce: tocco = passo, tenute = corsa. Alt cauto, Ctrl salto, su/giu sali e scendi, 1 start."),
 ]
 
 BACK, FRONT, MARK = "#101018", "#e8e8f0", "#ffd028"

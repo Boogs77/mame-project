@@ -3,6 +3,7 @@
 
 #include "resources.h"
 #include "level.h"
+#include "anim.h"
 
 #define FP(v) ((s32)(v) << 8) // positions are stored in 1/256 pixel
 #define PX(v) ((s16)((v) >> 8))
@@ -11,31 +12,71 @@
 #define ROW_H 64
 static const s16 FLOOR_Y[3] = { 80, 144, 208 }; // must match tools/make_assets.py
 
-#define RUN_V 640
+// Speeds in 1/256 pixel per frame.
+#define RUN_V 448
 #define STEP_V 150
 #define LEAP_RUN_V 800
 #define LEAP_STAND_V 520
 #define LEAP_UP_V 900
 #define GRAVITY 64
+
+// Timings in frames (60 per second). The frame counts of the matching
+// animations are in tools/animations.py.
+#define START_COMMIT 12 // a tap shorter than this makes a single step
+#define START_TIME 24   // from standing to full speed
+#define ONESTEP_TIME 22 // how a single step ends
+#define BRAKE 22        // speed lost per frame while skidding
+#define STOP_SETTLE 4   // still frames after a skid
+#define TURN_TIME 16    // turning round on the spot
+#define RUNTURN_TIME 32 // skid, turn and push off
+#define RUNTURN_FLIP 26
+#define PREP_TIME 8     // crouch before a standing leap
+#define LAND_TIME 16
+#define RUNLAND_TIME 12
+#define HARDLAND_TIME 54
+#define JUMPUP_TIME 24
+#define CLIMB_TIME 48
+#define LEAP_BUFFER 8   // an early press of A still counts for this long
+#define DUCK_TIME 10    // going down into a crouch, and getting up
+#define CRAWL_V 110
+#define CRAWL_CYCLE (20 * 256)
+#define CATCH_PULL 8    // frames to settle the hands on a ledge caught in the air
+#define CATCH_TIME 18   // and to stop swinging
+// A ledge can be caught while the feet are this far below it, with the edge this near.
+#define CATCH_TOP 8
+#define CATCH_BOTTOM 40
+#define CATCH_BEHIND 8
+#define CATCH_AHEAD 14
+
 #define HANG_DROP 60 // feet below the ledge while hanging
 #define HAND_X 8     // hands in front of the body while hanging
 #define HEALTH 3
 
-// animation rows in the hero sheet
-enum { A_IDLE, A_RUN, A_STEP, A_LEAP, A_JUMPUP, A_HANG, A_CLIMB, A_LAND, A_FALL, A_DEAD };
+// animation rows in the hero sheet, as built by tools/animations.py
+enum { A_IDLE, A_RUN, A_STEP, A_LEAP, A_JUMPUP, A_HANG, A_CLIMB, A_LAND, A_FALL, A_DEAD,
+       A_START, A_ONESTEP, A_STOP, A_TURN, A_RUNTURN, A_PREP, A_HARDLAND, A_RUNLEAP, A_CATCH, A_DUCK, A_CROUCH, A_CRAWL };
 typedef enum { S_TITLE, S_STAND, S_RUN, S_STEP, S_LEAP, S_JUMPUP, S_HANG, S_CLIMB, S_CLIMBDOWN,
-               S_LAND, S_FALL, S_DEAD, S_WON } State;
+               S_LAND, S_FALL, S_DEAD, S_WON,
+               S_START, S_ONESTEP, S_STOP, S_TURN, S_RUNTURN, S_PREP, S_HARDLAND, S_CATCH, S_DUCK, S_CROUCH, S_CRAWL, S_RISE } State;
 
+// Not static, so that test scripts can find them in out/symbol.txt.
 State state;
 u16 stateTime;
 s32 heroX, heroY, heroVX, heroVY;
+s32 speed;  // along the ground, in the direction faced
 s16 facing; // 1 right, -1 left
+s16 row;    // floor the hero stands on or last left
 u16 health;
-static s16 row;              // floor the hero stands on or last left
 static s16 ledgeX, ledgeRow; // edge being held
+static s32 jumpFromX, jumpToX;
+static s32 catchFromX, catchFromY;
+static u16 leapWanted;       // frames left of a buffered press of A
+static bool runningLeap;
+static s32 runPhase, stepPhase; // ground covered in the current cycle, so the feet do not slide
 static s16 screen = -1;
 static s32 checkX;
 static s16 checkRow;
+static bool checkWanted;     // a new screen: remember the first safe spot
 static u16 pad, pressed, previous;
 static Sprite *hero;
 static u16 sfxStep, sfxHurt, sfxWin;
@@ -73,6 +114,24 @@ static bool solid(s16 x, s16 r)
     return cellAt(x, r) != ' ';
 }
 
+// A floor with a slab hanging low over it: only for those who crawl.
+static bool low(s16 x, s16 r)
+{
+    return cellAt(x, r) == '_';
+}
+
+// Would the body run into a slab just ahead?
+static bool slabAhead(void)
+{
+    return low(PX(heroX) + facing * 8, row) && !low(PX(heroX), row);
+}
+
+static bool underSlab(void)
+{
+    const s16 x = PX(heroX);
+    return low(x - 8, row) || low(x, row) || low(x + 8, row);
+}
+
 static void centred(const char *text, u16 y)
 {
     VDP_drawText(text, (40 - strlen(text)) / 2, y);
@@ -103,7 +162,7 @@ static void showScreen(s16 n)
 
 static void stand(void)
 {
-    heroVX = heroVY = 0;
+    speed = heroVX = heroVY = 0;
     heroY = FP(FLOOR_Y[row]);
     enter(S_STAND);
 }
@@ -113,9 +172,12 @@ static void restart(void)
     heroX = checkX;
     row = checkRow;
     health = HEALTH;
+    leapWanted = 0;
+    checkWanted = FALSE;
     for (u16 y = 10; y < 16; y++) VDP_clearTextBG(BG_A, 0, y, 40);
     stand();
-    drawStatus();
+    if (PX(heroX) / 320 != screen) showScreen(PX(heroX) / 320);
+    else drawStatus();
 }
 
 static void die(const char *why)
@@ -123,7 +185,7 @@ static void die(const char *why)
     health = 0;
     sfxHurt = 40;
     drawStatus();
-    heroVX = heroVY = 0;
+    speed = heroVX = heroVY = 0;
     enter(S_DEAD);
     centred(why, 11);
     centred("PRESS A", 13);
@@ -136,7 +198,6 @@ static void startGame(void)
     checkX = FP(48);
     checkRow = 2;
     screen = -1;
-    showScreen(0);
     restart();
 }
 
@@ -144,6 +205,8 @@ static void startFall(s32 vx)
 {
     heroVX = vx;
     heroVY = 0;
+    speed = 0;
+    leapWanted = 0;
     enter(S_FALL);
 }
 
@@ -156,36 +219,73 @@ static bool ledgeAbove(s16 *edge)
     // The wanted ledge starts at the next column boundary ahead.
     const s16 boundary = (facing > 0 ? column + 1 : column) * CELL_W;
     const s16 beyond = boundary + facing * 4, here = boundary - facing * 4;
-    if (!solid(beyond, row - 1) || solid(here, row - 1)) return FALSE;
+    if (!solid(beyond, row - 1) || low(beyond, row - 1) || solid(here, row - 1)) return FALSE;
     *edge = boundary;
     return TRUE;
 }
 
-// ------------------------------------------------------------------ states
-static void onGround(void)
+// -1 left, 1 right, 0 neither.
+static s16 wanted(void)
 {
-    const bool left = (pad & BUTTON_LEFT) != 0, right = (pad & BUTTON_RIGHT) != 0;
-    const s16 want = right ? 1 : (left ? -1 : 0);
+    return (pad & BUTTON_RIGHT) ? 1 : ((pad & BUTTON_LEFT) ? -1 : 0);
+}
+
+static void leap(bool fromRun)
+{
+    leapWanted = 0;
+    runningLeap = fromRun;
+    heroVX = facing * (fromRun ? LEAP_RUN_V : LEAP_STAND_V);
+    heroVY = -LEAP_UP_V;
+    speed = 0;
+    sfxStep = 3;
+    enter(S_LEAP);
+}
+
+static void prepareLeap(void)
+{
+    leapWanted = 0;
+    speed = 0;
+    enter(S_PREP);
+}
+
+static void startRun(void)
+{
+    speed = 0;
+    enter(S_START);
+}
+
+static void skid(void)
+{
+    enter(S_STOP);
+}
+
+// ------------------------------------------------------------------ states
+// Standing still or walking carefully: free to start any move.
+static void onFeet(void)
+{
+    const s16 want = wanted();
+    const bool careful = (pad & BUTTON_B) != 0;
+    speed = 0;
 
     if (pressed & BUTTON_UP)
     {
         s16 edge;
+        jumpFromX = jumpToX = heroX;
         if (ledgeAbove(&edge))
         {
-            // Step up to the right distance before jumping.
+            // Move to the right distance while crouching for the jump.
             ledgeX = edge;
             ledgeRow = row - 1;
-            heroX = FP(edge - facing * HAND_X);
+            jumpToX = FP(edge - facing * HAND_X);
         }
         else ledgeRow = -1;
         enter(S_JUMPUP);
         return;
     }
-    if (pressed & BUTTON_A)
+    if (leapWanted)
     {
-        heroVX = facing * (state == S_RUN ? LEAP_RUN_V : LEAP_STAND_V);
-        heroVY = -LEAP_UP_V;
-        enter(S_LEAP);
+        if (want) facing = want;
+        prepareLeap();
         return;
     }
     if ((pressed & BUTTON_DOWN) && row < 2)
@@ -201,54 +301,190 @@ static void onGround(void)
             return;
         }
     }
-
-    if (want)
+    // Away from an edge behind, down means getting low.
+    if (pad & BUTTON_DOWN)
     {
-        facing = want;
-        const bool careful = (pad & BUTTON_B) != 0;
-        if (careful)
+        enter(S_DUCK);
+        return;
+    }
+
+    if (want && want != facing) enter(S_TURN);
+    else if (want && careful)
+    {
+        if (state != S_STEP)
         {
-            if (state != S_STEP) enter(S_STEP);
-            // A careful step stops at the edge instead of going over.
-            if (solid(PX(heroX) + facing * 6, row)) heroX += facing * STEP_V;
+            enter(S_STEP);
+            stepPhase = 0;
         }
-        else
+        // A careful step stops at the edge instead of going over.
+        if (solid(PX(heroX) + facing * 6, row) && !slabAhead())
         {
-            if (state != S_RUN) enter(S_RUN);
-            // Running starts slower and builds up.
-            const s32 v = stateTime < 8 ? RUN_V / 2 : RUN_V;
-            heroX += facing * v;
-            if (!(stateTime % 12)) sfxStep = 2;
+            heroX += facing * STEP_V;
+            stepPhase = (stepPhase + STEP_V) % STEP_CYCLE;
         }
     }
+    else if (want && !slabAhead()) startRun();
     else if (state != S_STAND) enter(S_STAND);
 }
 
-static void touchGround(s32 fallenFrom)
+// The moves along the ground that carry the hero by their own momentum.
+static void onTheMove(void)
 {
-    const s16 dropped = row - (s16)fallenFrom;
+    const bool onward = wanted() == facing;
+    const bool back = wanted() == -facing;
+
+    switch (state)
+    {
+        case S_START:
+            // The stick often reaches sideways a moment before up or down.
+            if (stateTime <= 4 && (pressed & (BUTTON_UP | BUTTON_DOWN)))
+            {
+                stand();
+                onFeet();
+                return;
+            }
+            if (leapWanted)
+            {
+                if (stateTime > START_COMMIT) leap(TRUE);
+                else prepareLeap();
+                return;
+            }
+            // Half speed over the first part, full speed at the end.
+            speed = (s32)RUN_V * min(stateTime, START_TIME) / START_TIME;
+            if (stateTime == START_COMMIT && !onward) enter(S_ONESTEP);
+            else if (stateTime > START_COMMIT && !onward) skid();
+            else if (stateTime >= START_TIME) enter(S_RUN);
+            break;
+
+        case S_ONESTEP:
+            speed = (s32)(RUN_V / 2) * (ONESTEP_TIME - min(stateTime, ONESTEP_TIME)) / ONESTEP_TIME;
+            if (stateTime >= ONESTEP_TIME) stand();
+            break;
+
+        case S_RUN:
+            if (leapWanted)
+            {
+                leap(TRUE);
+                return;
+            }
+            if (stateTime == 1) runPhase = 0;
+            else runPhase = (runPhase + RUN_V) % RUN_CYCLE;
+            speed = RUN_V;
+            if (back) enter(S_RUNTURN);
+            else if (!onward) skid();
+            // A foot comes down twice in every cycle.
+            else if (runPhase % (RUN_CYCLE / 2) < RUN_V) sfxStep = 2;
+            break;
+
+        case S_STOP:
+            if (speed > 0)
+            {
+                speed = max(speed - BRAKE, 0);
+                if (!(stateTime & 3)) sfxStep = 2;
+                // stateTime counts the settling frames once the skid is over.
+                if (!speed) stateTime = 0;
+            }
+            else if (stateTime >= STOP_SETTLE) stand();
+            break;
+
+        case S_RUNTURN:
+            speed = max(speed - BRAKE, 0);
+            if (speed && !(stateTime & 3)) sfxStep = 2;
+            if (stateTime == RUNTURN_FLIP) facing = -facing;
+            if (stateTime >= RUNTURN_TIME)
+            {
+                if (wanted() == facing)
+                {
+                    // Already pushing off: skip straight to the second part of the start.
+                    startRun();
+                    stateTime = START_COMMIT;
+                    speed = RUN_V / 2;
+                }
+                else stand();
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+static bool moving(void)
+{
+    return state == S_START || state == S_ONESTEP || state == S_RUN || state == S_STOP || state == S_RUNTURN;
+}
+
+static bool grounded(void)
+{
+    return state == S_STAND || state == S_STEP || state == S_TURN || moving()
+           || (state >= S_DUCK && state <= S_RISE);
+}
+
+// Carry the hero along the floor, then see what is under the feet.
+static void ground(void)
+{
+    heroX += facing * speed;
+    if (speed && slabAhead())
+    {
+        // Brought up short, right against the slab, so that nothing starts again towards it.
+        const s16 column = (PX(heroX) + facing * 8) / CELL_W;
+        heroX = FP(facing > 0 ? column * CELL_W - 8 : (column + 1) * CELL_W + 7);
+        sfxStep = 8;
+        stand();
+    }
+    else if (!solid(PX(heroX), row)) startFall(facing * max(speed, 100));
+    // Spikes only spare those who walk carefully.
+    else if (moving() && speed && cellAt(PX(heroX), row) == '^') die("THE SPIKES");
+}
+
+static void touchGround(s16 from)
+{
+    const s16 dropped = row - from;
+    const bool leaping = state == S_LEAP;
+    heroY = FP(FLOOR_Y[row]);
+    heroVX = heroVY = 0;
     if (cellAt(PX(heroX), row) == '^')
     {
-        heroY = FP(FLOOR_Y[row]);
         die("THE SPIKES");
         return;
     }
-    if (dropped >= 2)
+    // One floor is safe, two cost a point of health, more is the end.
+    if (dropped >= 3 || (dropped == 2 && health <= 1))
     {
-        heroY = FP(FLOOR_Y[row]);
         die("TOO HIGH A FALL");
         return;
     }
-    heroY = FP(FLOOR_Y[row]);
-    heroVX = heroVY = 0;
     sfxStep = 6;
-    enter(S_LAND);
+    if (dropped == 2)
+    {
+        health--;
+        sfxHurt = 14;
+        leapWanted = 0;
+        drawStatus();
+        enter(S_HARDLAND);
+    }
+    else if (leaping && runningLeap && !dropped && wanted() == facing)
+    {
+        // Land running and carry on.
+        speed = RUN_V;
+        enter(S_RUN);
+    }
+    else
+    {
+        enter(S_LAND);
+        // A running leap needs less time to settle than a standing one.
+        if (leaping && runningLeap) stateTime = LAND_TIME - RUNLAND_TIME;
+    }
 }
 
-// Move through the air; TRUE when the feet reach a floor.
-static bool airborne(void)
+// Move through the air until the feet reach a floor.
+static void airborne(void)
 {
     const s16 before = PX(heroY);
+    // A slab stops anyone flying into it.
+    for (s16 r = 0; r < 3; r++)
+        if (heroVX && before > FLOOR_Y[r] - 47 && before < FLOOR_Y[r] + 14 && low(PX(heroX + heroVX) + facing * 8, r))
+            heroVX = 0;
     heroX += heroVX;
     heroY += heroVY;
     heroVY += GRAVITY;
@@ -260,11 +496,39 @@ static bool airborne(void)
             const s16 from = row;
             row = r;
             touchGround(from);
-            return TRUE;
+            return;
         }
     }
     if (PX(heroY) > 236) die("INTO THE DARK");
-    return FALSE;
+}
+
+// With B held, the hands take hold of an edge in front that the feet are falling short of.
+static void tryCatch(void)
+{
+    const s16 x = PX(heroX), column = x / CELL_W;
+    for (s16 r = 0; r < 3; r++)
+    {
+        const s16 below = PX(heroY) - FLOOR_Y[r];
+        if (below < CATCH_TOP || below > CATCH_BOTTOM) continue;
+        // The next column boundary ahead, and the one just passed.
+        for (s16 k = 0; k < 2; k++)
+        {
+            const s16 boundary = (facing > 0 ? column + 1 - k : column + k) * CELL_W;
+            const s16 ahead = (boundary - x) * facing;
+            if (ahead < -CATCH_BEHIND || ahead > CATCH_AHEAD) continue;
+            if (!solid(boundary + facing * 4, r) || low(boundary + facing * 4, r) || solid(boundary - facing * 4, r))
+                continue;
+            ledgeX = boundary;
+            ledgeRow = r;
+            catchFromX = heroX;
+            catchFromY = heroY;
+            heroVX = heroVY = 0;
+            leapWanted = 0;
+            sfxStep = 5;
+            enter(S_CATCH);
+            return;
+        }
+    }
 }
 
 static void update(void)
@@ -276,6 +540,9 @@ static void update(void)
         static const u16 FLAME[3] = { 0x024E, 0x028E, 0x02CE };
         PAL_setColor(13, FLAME[(stateTime >> 2) % 3]);
     }
+    if (pressed & BUTTON_A) leapWanted = LEAP_BUFFER;
+    else if (leapWanted) leapWanted--;
+
     switch (state)
     {
         case S_TITLE:
@@ -285,27 +552,84 @@ static void update(void)
             return;
 
         case S_STAND:
-        case S_RUN:
         case S_STEP:
-            onGround();
-            if ((state == S_STAND || state == S_RUN || state == S_STEP))
+            onFeet();
+            if (state == S_STAND || state == S_STEP || state == S_TURN || state == S_START) ground();
+            break;
+
+        case S_START:
+        case S_ONESTEP:
+        case S_RUN:
+        case S_STOP:
+        case S_RUNTURN:
+            onTheMove();
+            if (moving() || state == S_STAND) ground();
+            break;
+
+        case S_TURN:
+            if (stateTime == TURN_TIME / 2) facing = -facing;
+            if (stateTime >= TURN_TIME) stand();
+            break;
+
+        case S_DUCK:
+            leapWanted = 0;
+            if (stateTime >= DUCK_TIME) enter(S_CROUCH);
+            break;
+
+        case S_CROUCH:
+        case S_CRAWL:
+        {
+            leapWanted = 0;
+            const s16 want = wanted();
+            // Nobody stands up under a slab.
+            if (!(pad & BUTTON_DOWN) && !underSlab())
             {
-                if (!solid(PX(heroX), row)) startFall(facing * (state == S_RUN ? RUN_V : 100));
-                // Spikes only spare those who walk carefully.
-                else if (state == S_RUN && cellAt(PX(heroX), row) == '^') die("THE SPIKES");
+                enter(S_RISE);
+                break;
             }
+            if (want) facing = want;
+            // Crawling stops at an edge.
+            if (want && solid(PX(heroX) + facing * 8, row))
+            {
+                if (state != S_CRAWL)
+                {
+                    enter(S_CRAWL);
+                    stepPhase = 0;
+                }
+                heroX += facing * CRAWL_V;
+                stepPhase = (stepPhase + CRAWL_V) % CRAWL_CYCLE;
+            }
+            else if (state != S_CROUCH) enter(S_CROUCH);
+            break;
+        }
+
+        case S_RISE:
+            leapWanted = 0;
+            if (stateTime >= DUCK_TIME) stand();
+            break;
+
+        case S_PREP:
+            if (stateTime >= PREP_TIME) leap(FALSE);
             break;
 
         case S_LEAP:
-            airborne();
-            break;
-
         case S_FALL:
             airborne();
+            if ((state == S_LEAP || state == S_FALL) && (pad & BUTTON_B)) tryCatch();
             break;
 
+        case S_CATCH:
+        {
+            const s32 t = min(stateTime, CATCH_PULL);
+            heroX = catchFromX + (FP(ledgeX - facing * HAND_X) - catchFromX) * t / CATCH_PULL;
+            heroY = catchFromY + (FP(FLOOR_Y[ledgeRow] + HANG_DROP) - catchFromY) * t / CATCH_PULL;
+            if (stateTime >= CATCH_TIME) enter(S_HANG);
+            break;
+        }
+
         case S_JUMPUP:
-            if (stateTime >= 20)
+            heroX = jumpFromX + (jumpToX - jumpFromX) * (s32)min(stateTime, 8) / 8;
+            if (stateTime >= JUMPUP_TIME)
             {
                 if (ledgeRow >= 0)
                 {
@@ -328,26 +652,36 @@ static void update(void)
             break;
 
         case S_CLIMB:
-            // Rise from the hang onto the ledge over 32 frames.
-            heroY = FP(FLOOR_Y[ledgeRow] + HANG_DROP) - (FP(HANG_DROP) * min(stateTime, 32)) / 32;
-            heroX = FP(ledgeX - facing * HAND_X) + (FP(facing * (HAND_X + 10)) * (s32)min(stateTime, 32)) / 32;
-            if (stateTime >= 32)
+        {
+            // Rise from the hang onto the ledge.
+            const s32 t = min(stateTime, CLIMB_TIME);
+            heroY = FP(FLOOR_Y[ledgeRow] + HANG_DROP) - FP(HANG_DROP) * t / CLIMB_TIME;
+            heroX = FP(ledgeX - facing * HAND_X) + FP(facing * (HAND_X + 10)) * t / CLIMB_TIME;
+            if (stateTime >= CLIMB_TIME)
             {
                 row = ledgeRow;
                 stand();
             }
             break;
+        }
 
         case S_CLIMBDOWN:
-            if (stateTime == 1) heroX = FP(ledgeX + facing * 10);
+        {
             // The climb played backwards, ending in a hang facing the ledge.
-            heroY = FP(FLOOR_Y[ledgeRow]) + (FP(HANG_DROP) * min(stateTime, 32)) / 32;
-            heroX = FP(ledgeX + facing * 10) - (FP(facing * (10 + HAND_X)) * (s32)min(stateTime, 32)) / 32;
-            if (stateTime >= 32) enter(S_HANG);
+            const s32 t = min(stateTime, CLIMB_TIME);
+            heroY = FP(FLOOR_Y[ledgeRow]) + FP(HANG_DROP) * t / CLIMB_TIME;
+            heroX = FP(ledgeX + facing * 10) - FP(facing * (10 + HAND_X)) * t / CLIMB_TIME;
+            if (stateTime >= CLIMB_TIME) enter(S_HANG);
             break;
+        }
 
         case S_LAND:
-            if (stateTime >= 10) stand();
+            if (stateTime >= LAND_TIME) stand();
+            break;
+
+        case S_HARDLAND:
+            leapWanted = 0;
+            if (stateTime >= HARDLAND_TIME) stand();
             break;
 
         case S_DEAD:
@@ -367,27 +701,31 @@ static void update(void)
     if (heroX < FP(8)) heroX = FP(8);
     if (heroX > FP(COLUMNS * CELL_W - 8)) heroX = FP(COLUMNS * CELL_W - 8);
 
-    // Flip screens; entering one sets the place to come back to.
+    // Flip screens; the first safe spot on a new one is the place to come back to.
     const s16 now = PX(heroX) / 320;
     if (now != screen && state != S_DEAD)
     {
         showScreen(now);
-        if (state == S_RUN || state == S_STAND || state == S_STEP)
+        checkWanted = TRUE;
+    }
+    if (checkWanted && grounded())
+    {
+        const s16 x = PX(heroX) + facing * 8;
+        if (x / 320 == screen && solid(x, row) && cellAt(x, row) != '^' && !underSlab())
         {
-            checkX = heroX + facing * FP(8);
+            checkX = FP(x);
             checkRow = row;
+            checkWanted = FALSE;
         }
     }
     // The exit door.
-    if (state == S_STAND || state == S_RUN || state == S_STEP)
+    if (grounded() && cellAt(PX(heroX), row) == 'E')
     {
-        if (cellAt(PX(heroX), row) == 'E')
-        {
-            enter(S_WON);
-            sfxWin = 60;
-            centred("THE DOOR OPENS", 11);
-            centred("END OF THE PROTOTYPE", 13);
-        }
+        speed = 0;
+        enter(S_WON);
+        sfxWin = 60;
+        centred("THE DOOR OPENS", 11);
+        centred("END OF THE PROTOTYPE", 13);
     }
 }
 
@@ -398,25 +736,41 @@ static void draw(void)
         SPR_setVisibility(hero, HIDDEN);
         return;
     }
-    u16 anim = A_IDLE, frame = (stateTime >> 5) & 1;
-    s16 mirrored = facing < 0;
+    const u16 t = stateTime;
+    u16 anim = A_IDLE, frame = (t >> 5) & 1;
     switch (state)
     {
-        case S_RUN: anim = A_RUN; frame = (stateTime >> 2) & 7; break;
-        case S_STEP: anim = A_STEP; frame = (stateTime / 5) % 6; break;
-        case S_LEAP: anim = A_LEAP; frame = min(stateTime / 4, 7); break;
-        case S_JUMPUP: anim = A_JUMPUP; frame = min(stateTime / 4, 4); break;
-        case S_HANG: anim = A_HANG; frame = (stateTime >> 4) & 3; break;
-        case S_CLIMB: anim = A_CLIMB; frame = min(stateTime / 4, 7); break;
-        case S_CLIMBDOWN: anim = A_CLIMB; frame = 7 - min(stateTime / 4, 7); break;
-        case S_LAND: anim = A_LAND; frame = min(stateTime / 4, 2); break;
-        case S_FALL: anim = A_FALL; frame = (stateTime >> 3) & 3; break;
+        case S_START: anim = A_START; frame = min(t / 2, 11); break;
+        case S_ONESTEP: anim = A_ONESTEP; frame = min(t * 7 / ONESTEP_TIME, 6); break;
+        case S_RUN: anim = A_RUN; frame = (runPhase * 16 / RUN_CYCLE) & 15; break;
+        // The skid is drawn from the speed left, so a short one starts half way.
+        case S_STOP: anim = A_STOP; frame = speed ? (RUN_V - speed) * 8 / RUN_V : (t < 2 ? 8 : 9); break;
+        case S_TURN: anim = A_TURN; frame = min(t * 8 / TURN_TIME, 7); break;
+        case S_RUNTURN: anim = A_RUNTURN; frame = min(t / 2, 15); break;
+        case S_STEP: anim = A_STEP; frame = (stepPhase * 12 / STEP_CYCLE) % 12; break;
+        case S_PREP: anim = A_PREP; frame = min(t / 2, 3); break;
+        case S_LEAP: anim = runningLeap ? A_RUNLEAP : A_LEAP; frame = min(t / 2, 15); break;
+        case S_JUMPUP: anim = A_JUMPUP; frame = min(t / 3, 7); break;
+        case S_DUCK: anim = A_DUCK; frame = min(t * 5 / DUCK_TIME, 4); break;
+        case S_RISE: anim = A_DUCK; frame = 4 - min(t * 5 / DUCK_TIME, 4); break;
+        case S_CROUCH: anim = A_CROUCH; frame = 0; break;
+        case S_CRAWL: anim = A_CRAWL; frame = (stepPhase * 8 / CRAWL_CYCLE) & 7; break;
+        case S_CATCH: anim = A_CATCH; frame = min(t / 3, 5); break;
+        case S_HANG: anim = A_HANG; frame = (t >> 4) & 3; break;
+        case S_CLIMB: anim = A_CLIMB; frame = min(t / 3, 15); break;
+        case S_CLIMBDOWN: anim = A_CLIMB; frame = 15 - min(t / 3, 15); break;
+        case S_LAND: anim = A_LAND; frame = min(t * 6 / LAND_TIME, 5); break;
+        case S_HARDLAND:
+            anim = A_HARDLAND;
+            frame = t < 9 ? t / 3 : (t < 30 ? 3 : min(4 + (t - 30) / 3, 11));
+            break;
+        case S_FALL: anim = A_FALL; frame = (t >> 3) & 3; break;
         case S_DEAD: anim = A_DEAD; frame = 0; break;
         default: break;
     }
     SPR_setAnimAndFrame(hero, anim, frame);
-    SPR_setHFlip(hero, mirrored);
-    SPR_setPosition(hero, PX(heroX) - screen * 320 - 24, PX(heroY) - 62);
+    SPR_setHFlip(hero, facing < 0);
+    SPR_setPosition(hero, PX(heroX) - screen * 320 - HERO_W / 2, PX(heroY) - (HERO_H - 2));
     SPR_setVisibility(hero, VISIBLE);
 }
 
@@ -433,9 +787,11 @@ int main(bool hardReset)
     PAL_setPalette(PAL0, screen0.palette->data, CPU);
     VDP_drawImageEx(BG_B, &screen0, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, TRUE);
     centred("S C A R L E T   S C A R F", 8);
-    centred("LEFT RIGHT RUN    B CAREFUL STEP", 14);
-    centred("A LEAP    UP JUMP AND CLIMB", 16);
-    centred("DOWN LOWER YOURSELF OR LET GO", 18);
+    centred("TAP ONE STEP    HOLD RUN", 12);
+    centred("B CAREFUL STEP    A LEAP", 14);
+    centred("HOLD B IN THE AIR TO CATCH A LEDGE", 16);
+    centred("UP JUMP AND CLIMB", 18);
+    centred("DOWN CROUCH AND CRAWL, OR LOWER", 20);
     enter(S_TITLE);
 
     while (TRUE)

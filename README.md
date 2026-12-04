@@ -12,7 +12,7 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Rooftop Rivals](games/rooftop-rivals/) - turn-based flower pot duel across the roofs | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Midnight Moggy](games/midnight-moggy/) - alley platformer with rooms to win | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Sigil Spire](games/sigil-spire/) - isometric adventure, 5 worlds of 10 connected rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
-| [Scarlet Scarf](games/scarlet-scarf/) - adventure platformer, work in progress (12 screens) | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
+| [Scarlet Scarf](games/scarlet-scarf/) - adventure platformer, work in progress (13 screens) | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
 
 Every game can be played by two: press Start on pad 2.
 
@@ -34,6 +34,7 @@ MAME emulates existing hardware, so games are written for a machine it emulates:
 ## Layout
 
 - `games/` - one folder per game
+- `docs/` - [how we make games for MAME](docs/making-games.md)
 - `frontend/` - how to install the games on the cabinet, previews and marquees
 - `menu.pyw` - the Windows game menu
 - `cabinet/` - ready-to-copy package with install script (rebuild it with `python frontend/make_cabinet.py`)
@@ -44,4 +45,4 @@ MAME emulates existing hardware, so games are written for a machine it emulates:
 
 1. Extract [SGDK 2.11](https://github.com/Stephane-D/SGDK/releases/tag/v2.11) into `tools/sgdk/`.
 2. Extract a Java 21 runtime (for example Eclipse Temurin JRE) into `tools/jre/`.
-3. Install Python 3 with Pillow.
+3. Install Python 3 with Pillow (Scarlet Scarf also needs NumPy).

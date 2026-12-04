@@ -150,25 +150,18 @@ def sigil_spire():
 
 
 def scarlet_scarf():
-    img = gradient((8, 8, 32), (40, 40, 96))
-    d = ImageDraw.Draw(img)
-    for x in range(8, 320, 56):
-        d.rectangle((x, 0, x + 9, 90), fill=(72, 90, 150))
-        d.rectangle((x - 3, 0, x + 12, 5), fill=(100, 120, 180))
-    d.rectangle((0, 78, W, 90), fill=(168, 152, 168))
-    d.ellipse((276, 8, 296, 28), fill=(248, 240, 192))
-    hero = Image.open(GAMES / "scarlet-scarf" / "res" / "hero.png").convert("RGB")
-    pose = hero.crop((48, 64, 96, 128))  # a running frame
-    mask = Image.new("L", pose.size)
-    mask.putdata([0 if v == (255, 0, 255) or v == (24, 16, 24) and False else 255 for v in pose.getdata()])
-    sheet = Image.open(GAMES / "scarlet-scarf" / "res" / "hero.png")
-    raw = sheet.crop((48, 64, 96, 128))
+    res = GAMES / "scarlet-scarf" / "res"
+    img = Image.new("RGBA", (W, H))
+    img.alpha_composite(Image.open(res / "screen0.png").convert("RGBA").crop((0, 30, W, 30 + H)))
+    ImageDraw.Draw(img).rectangle((0, 80, W, H), fill=(182, 182, 219))
+    sheet = Image.open(res / "hero.png")
+    raw = sheet.crop((64, 64, 128, 128))  # a running frame
     alpha = Image.new("L", raw.size)
     alpha.putdata([0 if v == 0 else 255 for v in raw.getdata()])
     rgba = raw.convert("RGB").convert("RGBA")
     rgba.putalpha(alpha)
-    img.alpha_composite(rgba, (14, 26))
-    img.alpha_composite(rgba.transpose(Image.FLIP_LEFT_RIGHT), (258, 26))
+    img.alpha_composite(rgba, (8, 19))
+    img.alpha_composite(rgba.transpose(Image.FLIP_LEFT_RIGHT), (248, 19))
     title(img, "SCARLET SCARF", (240, 60, 70), (60, 8, 20), 36, margin=130)
     return img
 

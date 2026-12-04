@@ -22,6 +22,7 @@ The ready-made ROM is [release/scarletscarf.bin](release/scarletscarf.bin). On W
 ## What there is
 
 - 13 screens, three floors high, with gaps, spikes, ledges and an exit door.
+- Screens 1-4 are the outer courtyard in its new look: the night sky, moon, peaks and the distant monastery on one plane, snowy cut-stone walkways on the other, animated braziers and banners, falling snow ([setting design](SETTING.md)). Screens 5-13 still have the first, plainer backdrop.
 - Heavy movement: wind-up, single step, skid, turn on the spot, skid turn, a crouch before the standing leap, landings. Once started, a move is carried through; an early press of A is remembered for a moment.
 - The hero is drawn by `tools/figure.py` over poses from `tools/animations.py` (64x64 frames; the main moves have 12 to 16). Running, walking, starting, stopping, turning, leaping and landing follow [motion capture takes](mocap/README.md); hanging, climbing, falling and lying are posed by hand with limbs of fixed length. The run and walk cycles advance with the ground covered, so the feet do not slide.
 - Catching: with B held, a leap that falls short still takes hold of the far edge (or of an edge one floor up). Screen 5 has a gap that can only be crossed this way. Hanging from the bottom floor puts the hero mostly below the screen.
@@ -31,7 +32,7 @@ The ready-made ROM is [release/scarletscarf.bin](release/scarletscarf.bin). On W
 
 ## Planned movement
 
-The next moves and their rules are in the [movement design](MOVEMENT.md).
+The next moves and their rules are in the [movement design](MOVEMENT.md). The new look of the monastery is planned in the [setting design](SETTING.md).
 
 ## What is missing
 

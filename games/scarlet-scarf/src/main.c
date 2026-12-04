@@ -51,6 +51,7 @@ static const s16 FLOOR_Y[3] = { 80, 144, 208 }; // must match tools/make_assets.
 #define HANG_DROP 60 // feet below the ledge while hanging
 #define HAND_X 8     // hands in front of the body while hanging
 #define HEALTH 3
+#define FLAKES 20
 
 // animation rows in the hero sheet, as built by tools/animations.py
 enum { A_IDLE, A_RUN, A_STEP, A_LEAP, A_JUMPUP, A_HANG, A_CLIMB, A_LAND, A_FALL, A_DEAD,
@@ -79,6 +80,10 @@ static s16 checkRow;
 static bool checkWanted;     // a new screen: remember the first safe spot
 static u16 pad, pressed, previous;
 static Sprite *hero;
+static Sprite *decor[DECOR_PER_SCREEN];
+static Sprite *flakes[FLAKES];
+static s16 flakeX[FLAKES], flakeY[FLAKES];
+static u16 snowTime;
 static u16 sfxStep, sfxHurt, sfxWin;
 
 static void soundUpdate(void)
@@ -152,11 +157,65 @@ static void enter(State next)
     stateTime = 0;
 }
 
+// The scenery behind the hero. A courtyard screen has the far night on one plane (PAL2) and
+// the walkways on the other (PAL0, shared with the text); the other screens have one picture.
+static void drawScenery(s16 n, bool front)
+{
+    const Image *far = SCREEN_IMAGES[n], *near = front ? NEAR_IMAGES[n] : NULL;
+    const bool courtyard = NEAR_IMAGES[n] != NULL;
+    const u16 farPal = courtyard ? PAL2 : PAL0;
+    VDP_clearPlane(BG_A, TRUE);
+    PAL_setPalette(farPal, far->palette->data, DMA);
+    if (courtyard)
+    {
+        PAL_setPalette(PAL0, NEAR_IMAGES[n]->palette->data, DMA);
+        PAL_setColor(0, 0);
+    }
+    VDP_drawImageEx(BG_B, far, TILE_ATTR_FULL(farPal, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, TRUE);
+    if (near)
+        VDP_drawImageEx(BG_A, near,
+                        TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX + far->tileset->numTile),
+                        0, 0, FALSE, TRUE);
+}
+
+// Flames, banners and snow of the screen shown.
+static void placeDecor(s16 n)
+{
+    u16 used = 0;
+    for (u16 i = 0; i < DECOR_COUNT && used < DECOR_PER_SCREEN; i++)
+    {
+        if (DECOR[i][0] != n) continue;
+        const SpriteDefinition *kind = DECOR[i][1] ? &spr_banner : &spr_flame;
+        SPR_setDefinition(decor[used], kind);
+        SPR_setPosition(decor[used], DECOR[i][2], DECOR[i][3]);
+        SPR_setVisibility(decor[used], VISIBLE);
+        used++;
+    }
+    while (used < DECOR_PER_SCREEN) SPR_setVisibility(decor[used++], HIDDEN);
+    const bool snowing = n >= 0 && NEAR_IMAGES[n] != NULL;
+    for (u16 i = 0; i < FLAKES; i++) SPR_setVisibility(flakes[i], snowing ? VISIBLE : HIDDEN);
+}
+
+static void snow(void)
+{
+    if (screen < 0 || !NEAR_IMAGES[screen]) return;
+    snowTime++;
+    for (u16 i = 0; i < FLAKES; i++)
+    {
+        // Large flakes fall faster; all of them sway a little.
+        if ((i & 1) || (snowTime & 1)) flakeY[i]++;
+        if (!((snowTime + i * 5) & 15)) flakeX[i] += ((snowTime + i * 5) & 64) ? 1 : -1;
+        if (flakeY[i] >= 224) flakeY[i] = -8;
+        flakeX[i] = (flakeX[i] + 320) % 320;
+        SPR_setPosition(flakes[i], flakeX[i], flakeY[i]);
+    }
+}
+
 static void showScreen(s16 n)
 {
     screen = n;
-    PAL_setPalette(PAL0, SCREEN_IMAGES[n]->palette->data, DMA);
-    VDP_drawImageEx(BG_B, SCREEN_IMAGES[n], TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, TRUE);
+    drawScenery(n, TRUE);
+    placeDecor(n);
     drawStatus();
 }
 
@@ -174,10 +233,9 @@ static void restart(void)
     health = HEALTH;
     leapWanted = 0;
     checkWanted = FALSE;
-    for (u16 y = 10; y < 16; y++) VDP_clearTextBG(BG_A, 0, y, 40);
     stand();
-    if (PX(heroX) / 320 != screen) showScreen(PX(heroX) / 320);
-    else drawStatus();
+    // Drawing the screen again also wipes the message of the fall.
+    showScreen(PX(heroX) / 320);
 }
 
 static void die(const char *why)
@@ -193,7 +251,6 @@ static void die(const char *why)
 
 static void startGame(void)
 {
-    for (u16 y = 0; y < 28; y++) VDP_clearTextBG(BG_A, 0, y, 40);
     facing = 1;
     checkX = FP(48);
     checkRow = 2;
@@ -531,11 +588,28 @@ static void tryCatch(void)
     }
 }
 
+static void showTitle(void)
+{
+    screen = -1;
+    drawScenery(0, FALSE);
+    placeDecor(-1);
+    // Half the light on the night behind, so that the words stand out.
+    for (u16 i = 0; i < 16; i++) PAL_setColor(PAL2 * 16 + i, (SCREEN_IMAGES[0]->palette->data[i] >> 1) & 0x0666);
+    SPR_setVisibility(hero, HIDDEN);
+    centred("S C A R L E T   S C A R F", 8);
+    centred("TAP ONE STEP    HOLD RUN", 12);
+    centred("B CAREFUL STEP    A LEAP", 14);
+    centred("HOLD B IN THE AIR TO CATCH A LEDGE", 16);
+    centred("UP JUMP AND CLIMB", 18);
+    centred("DOWN CROUCH AND CRAWL, OR LOWER", 20);
+    enter(S_TITLE);
+}
+
 static void update(void)
 {
     stateTime++;
-    // The torches flicker by cycling one colour of the palette.
-    if (!(stateTime & 3))
+    // In the inner screens the torches flicker by cycling one colour of the palette.
+    if (!(stateTime & 3) && screen >= 0 && !NEAR_IMAGES[screen])
     {
         static const u16 FLAME[3] = { 0x024E, 0x028E, 0x02CE };
         PAL_setColor(13, FLAME[(stateTime >> 2) % 3]);
@@ -691,9 +765,7 @@ static void update(void)
         case S_WON:
             if (stateTime > 90 && (pressed & BUTTON_START))
             {
-                for (u16 y = 0; y < 28; y++) VDP_clearTextBG(BG_A, 0, y, 40);
-                enter(S_TITLE);
-                SPR_setVisibility(hero, HIDDEN);
+                showTitle();
             }
             return;
     }
@@ -784,15 +856,18 @@ int main(bool hardReset)
     hero = SPR_addSprite(&spr_hero, -64, -64, TILE_ATTR(PAL1, FALSE, FALSE, FALSE));
     SPR_setVisibility(hero, HIDDEN);
 
-    PAL_setPalette(PAL0, screen0.palette->data, CPU);
-    VDP_drawImageEx(BG_B, &screen0, TILE_ATTR_FULL(PAL0, FALSE, FALSE, FALSE, TILE_USER_INDEX), 0, 0, FALSE, TRUE);
-    centred("S C A R L E T   S C A R F", 8);
-    centred("TAP ONE STEP    HOLD RUN", 12);
-    centred("B CAREFUL STEP    A LEAP", 14);
-    centred("HOLD B IN THE AIR TO CATCH A LEDGE", 16);
-    centred("UP JUMP AND CLIMB", 18);
-    centred("DOWN CROUCH AND CRAWL, OR LOWER", 20);
-    enter(S_TITLE);
+    for (u16 i = 0; i < DECOR_PER_SCREEN; i++)
+        decor[i] = SPR_addSprite(&spr_flame, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+    for (u16 i = 0; i < FLAKES; i++)
+    {
+        flakes[i] = SPR_addSprite(&spr_flake, 0, 0, TILE_ATTR(PAL0, FALSE, FALSE, FALSE));
+        SPR_setFrame(flakes[i], i & 1 ? 0 : 1);
+        flakeX[i] = (i * 97 + 13) % 320;
+        flakeY[i] = (i * 53) % 224;
+    }
+    // The hero passes in front of the scenery and the snow.
+    SPR_setDepth(hero, SPR_MIN_DEPTH);
+    showTitle();
 
     while (TRUE)
     {
@@ -802,6 +877,7 @@ int main(bool hardReset)
         update();
         draw();
         soundUpdate();
+        snow();
         SPR_update();
         SYS_doVBlankProcess();
     }

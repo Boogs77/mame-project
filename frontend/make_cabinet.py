@@ -15,6 +15,7 @@ GAMES = [
     ("rooftoprivals", "rooftop-rivals", "Rooftop Rivals", 2, "Artillery"),
     ("midnightmoggy", "midnight-moggy", "Midnight Moggy", 2, "Platform"),
     ("sigilspire", "sigil-spire", "Sigil Spire", 2, "Puzzle"),
+    ("scarletscarf", "scarlet-scarf", "Scarlet Scarf", 1, "Platform"),
 ]
 
 HEADER = ("#Name;Title;Emulator;CloneOf;Year;Manufacturer;Category;Players;Rotation;Control;"

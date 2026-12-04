@@ -14,7 +14,7 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Sigil Spire](games/sigil-spire/) - isometric adventure, 5 worlds of 10 connected rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Scarlet Scarf](games/scarlet-scarf/) - adventure platformer, work in progress (13 screens) | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
 
-Every game can be played by two: press Start on pad 2.
+Every game except Scarlet Scarf can be played by two: press Start on pad 2.
 
 ## Game menu (Windows)
 

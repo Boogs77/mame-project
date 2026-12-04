@@ -7,3 +7,19 @@ static const char *const LEVEL[3] = {
     "=======__======= ======  =============                                                                            ==========E=====",
 };
 static const Image *const SCREEN_IMAGES[SCREEN_COUNT] = { &screen0, &screen1, &screen2, &screen3, &screen4, &screen5, &screen6, &screen7, &screen8, &screen9, &screen10, &screen11, &screen12 };
+static const Image *const NEAR_IMAGES[SCREEN_COUNT] = { &near0, &near1, &near2, &near3, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL };
+// Moving pieces of the scenery: screen, kind (0 flame, 1 banner), left, top.
+#define DECOR_COUNT 10
+#define DECOR_PER_SCREEN 3
+static const s16 DECOR[DECOR_COUNT][4] = {
+    { 0, 0, 134, 158 },
+    { 0, 1, 99, 119 },
+    { 1, 0, 48, 158 },
+    { 1, 0, 256, 158 },
+    { 1, 1, 133, 119 },
+    { 2, 0, 32, 158 },
+    { 2, 1, 201, 119 },
+    { 3, 0, 134, 158 },
+    { 3, 0, 224, 94 },
+    { 3, 1, 99, 119 },
+};

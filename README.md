@@ -39,9 +39,14 @@ MAME emulates existing hardware, so games are written for a machine it emulates:
 - `docs/` - [how we make games for MAME](docs/making-games.md)
 - `frontend/` - how to install the games on the cabinet, previews and marquees
 - `menu.pyw` - the Windows game menu
+- `sync/` - session start sync between the two PCs
 - `cabinet/` - ready-to-copy package with install script (rebuild it with `python frontend/make_cabinet.py`)
 - `games/<game>/release/` - ready-made ROMs
 - `tools/` - local SGDK, Java and Godot (not in the repository)
+
+## Two PCs
+
+Run `allinea-pc.cmd` once on each PC. Besides getting the missing tools, it installs a Claude Code session start hook (`sync/`): at every start it pulls this repository and the cabinet notes next to it, then reports missing tools and work that is not committed or pushed. It never commits or pushes. The hook runs an installed copy of `sync/session-sync.ps1`; after that script changes, run `sync/install-session-sync.ps1` again.
 
 ## Setup (Windows)
 

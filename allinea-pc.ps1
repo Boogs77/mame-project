@@ -18,6 +18,10 @@ if (Test-Path (Join-Path $classic '.git')) {
     Write-Host "Classic Arcade non trovato in $classic : saltato."
 }
 
+Write-Host "`n== Allineamento automatico all'avvio di Claude"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'sync\install-session-sync.ps1')
+Assert-Ok 'install-session-sync.ps1'
+
 Write-Host "`n== 2. MAME, SGDK, Java e Godot (scarica solo quello che manca)"
 foreach ($script in 'setup-mame.ps1', 'setup-sgdk.ps1', 'setup-godot.ps1') {
     powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot $script)

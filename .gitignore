@@ -5,3 +5,4 @@ export/
 /tools/
 /mame/
 __pycache__/
+.claude/settings.local.json

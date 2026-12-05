@@ -22,7 +22,7 @@ const YELLOW := Color("ffd028")
 const SOFT := Color("bfcce6")
 
 enum { ST_TITLE, ST_SET, ST_PLAY, ST_PAUSE, ST_GOAL, ST_HALF, ST_FULL }
-enum { P_RUN, P_KICK, P_SLIDE, P_DOWN, P_HEAD, P_DIVE }
+enum { P_RUN, P_KICK, P_SLIDE, P_DOWN, P_HEAD, P_DIVE, P_THROW }
 const BTN_A := Cabinet.BTN_A
 const BTN_START := Cabinet.BTN_START
 const BTN_LEFT := Cabinet.BTN_LEFT
@@ -72,6 +72,8 @@ var controlled := [-1, -1]
 var charge := [0, 0]
 var last_touch := 0
 var holder := -1
+var thrower := -1 # player holding the ball for a throw-in, or -1
+var throw_wait := 0
 var hold_time := 0
 var dribbler := -1
 var dribble_dir := 0
@@ -204,6 +206,12 @@ func after_touch(d: int) -> void:
 		bvz -= 0.05
 
 func ball_physics() -> void:
+	if thrower >= 0:
+		ball = men[thrower].pos + Vector2(0, 1)
+		bz = 13
+		ball_vel = Vector2.ZERO
+		bvz = 0
+		return
 	if holder >= 0:
 		ball = men[holder].pos + Vector2(0, 2)
 		bz = 6
@@ -271,6 +279,59 @@ func human(p: Man, side: int) -> void:
 				else: shoot(p, vec(p.dir), charge[side])
 			charge[side] = 0
 		if near > 30: charge[side] = 0
+
+# the team mate best placed for a throw towards `way`
+func throw_target(p: Man, way: Vector2) -> Man:
+	var best := 32000.0
+	var found: Man = null
+	for m in men:
+		if m == p or m.team != p.team or m.role == 0: continue
+		var d := m.pos - p.pos
+		var dist := d.length()
+		if dist < 22 or dist > 135 or d.dot(way) / dist < 0.6: continue
+		var value := dist + (1.0 - d.dot(way) / dist) * 200
+		for other in men:
+			if other.team != p.team and other.pos.distance_to(m.pos) < 24: value += 60
+		if value < best:
+			best = value
+			found = m
+	return found
+
+func release_throw(p: Man, way: Vector2, reach: float) -> void:
+	var mate := throw_target(p, way)
+	var d: Vector2 = mate.pos + mate.vel * 14 - p.pos if mate else way * reach
+	var inward := 1.0 if p.pos.x < MID_X else -1.0
+	if d.x * inward < 6: d.x = 6 * inward # a throw always goes into the pitch
+	thrower = -1
+	ball = Vector2(clampf(p.pos.x, LEFT + 2, RIGHT - 2), p.pos.y)
+	kick_ball(d, clampf(d.length() / 28.0, 1.2, 4.8), 0.9, p.team)
+	bz = 13
+	bend_time = 0 # no after touch on a ball thrown by hand
+	p.pose = P_THROW
+	p.timer = 16
+	p.touch = 40
+
+func take_throw(p: Man) -> void:
+	var inward := 1.0 if p.pos.x < MID_X else -1.0
+	p.vel = Vector2.ZERO
+	throw_wait += 1
+	if p.team < humans:
+		var side := p.team
+		var d := pad_dir(pad[side])
+		if d >= 0 and vec(d).x * inward > -0.1: p.dir = d
+		if pressed[side] & BTN_A: charge[side] = 1
+		elif charge[side]:
+			if pad[side] & BTN_A and charge[side] < 24:
+				charge[side] += 1
+			else:
+				release_throw(p, vec(p.dir), 40.0 + charge[side] * 4)
+				charge[side] = 0
+		if thrower >= 0 and throw_wait > 600: release_throw(p, vec(p.dir), 70)
+	elif throw_wait > 45:
+		var forward := Vector2(inward, attack(p.team) * -0.8).normalized()
+		var mate := throw_target(p, forward)
+		if mate == null: forward = Vector2(inward, 0)
+		release_throw(p, forward, 80)
 
 func nearest(team: int) -> int:
 	var best := 32000.0
@@ -374,10 +435,10 @@ func computer(p: Man, chaser: bool) -> void:
 # the ball is nudged ahead of a runner: it never sticks to the feet
 func touch_ball(p: Man, i: int) -> void:
 	if holder < 0 and dribbler == i and p.dir != dribble_dir and p.pose == P_RUN \
-			and p.vel != Vector2.ZERO and bz < 10 and ball_dist(p) < 22:
+			and p.vel != Vector2.ZERO and bz < 10 and ball_dist(p) < 16:
 		dribble_dir = p.dir
-		ball_vel = p.vel + (p.pos + vec(p.dir) * 11 - ball) / 16.0
-		p.touch = 9
+		ball_vel = p.vel + (p.pos + vec(p.dir) * 6 - ball) / 7.0
+		p.touch = 4
 		return
 	if p.pose == P_DIVE:
 		save_ball(p, i, 15, 30)
@@ -394,8 +455,9 @@ func touch_ball(p: Man, i: int) -> void:
 			ball_vel = -ball_vel / 4 + p.vel
 			p.touch = 16
 		else:
-			ball_vel = p.vel * 1.25 - d * (12 * UNIT) + vec(p.dir) * 0.5
-			p.touch = 7
+			# each touch aims the ball just ahead of the front foot
+			ball_vel = p.vel + (vec(p.dir) * 6.5 - d) / 9.0
+			p.touch = 4
 			dribbler = i
 			dribble_dir = p.dir
 	else:
@@ -407,7 +469,7 @@ func move_player(p: Man) -> void:
 	if p.pose == P_SLIDE:
 		p.vel -= p.vel / 16
 		for m in men:
-			if m.team != p.team and m.role > 0 and m.pose <= P_KICK and m.pos.distance_to(p.pos) < 9:
+			if m.team != p.team and m.role > 0 and m.pose <= P_KICK and (thrower < 0 or m != men[thrower]) and m.pos.distance_to(p.pos) < 9:
 				m.pose = P_DOWN
 				m.timer = 50
 				m.vel = Vector2.ZERO
@@ -455,6 +517,7 @@ func kick_off(team: int) -> void:
 	set_piece = 180
 	charge = [0, 0]
 	controlled = [-1, -1]
+	thrower = -1
 
 func set_state(next: int) -> void:
 	state = next
@@ -493,6 +556,7 @@ func restart(what: String, team: int, at: Vector2) -> void:
 	bvz = 0
 	bz = 0
 	holder = -1
+	thrower = -1
 	last_touch = team
 	bend_time = 0
 	set_piece = 180
@@ -512,6 +576,17 @@ func restart(what: String, team: int, at: Vector2) -> void:
 		elif p.team != team and ball_dist(p) < 70:
 			p.pos.y += 78 if p.pos.y < MID_Y else -78
 	if team < humans: controlled[team] = taker
+	if what == "THROW IN":
+		# on the line, ball in both hands above the head
+		var p := men[taker]
+		var left := at.x < MID_X
+		p.pos = Vector2(LEFT - 1 if left else RIGHT + 1, at.y)
+		p.dir = 2 if left else 6
+		thrower = taker
+		throw_wait = 0
+		holder = taker
+		charge = [0, 0]
+		ball_physics()
 	set_state(ST_SET)
 
 func rules() -> void:
@@ -545,8 +620,13 @@ func play() -> void:
 				controlled[t] = best
 		else:
 			controlled[t] = -1
+		if thrower >= 0 and t < humans and men[thrower].team == t:
+			controlled[t] = thrower
 	for i in PLAYERS:
 		var p := men[i]
+		if i == thrower:
+			take_throw(p)
+			continue
 		if p.pose == P_RUN:
 			if p.role == 0: keeper(p, i)
 			elif controlled[p.team] == i: human(p, p.team)
@@ -655,6 +735,7 @@ func _physics_process(_delta: float) -> void:
 func frame_of(p: Man, i: int) -> Vector2i: # column, row in the player sheet
 	if p.pose == P_SLIDE: return Vector2i(p.dir, 8)
 	if p.pose == P_DIVE: return Vector2i(p.dir, 10)
+	if i == thrower or p.pose == P_THROW: return Vector2i(7, p.dir)
 	if p.pose == P_DOWN: return Vector2i(0, 9)
 	if state == ST_GOAL and p.team != restart_team: return Vector2i(1 + ((state_time >> 3) & 1), 9)
 	if p.pose == P_KICK: return Vector2i(5, p.dir)

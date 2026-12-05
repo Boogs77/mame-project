@@ -23,7 +23,7 @@ Double-click `play.cmd` (Godot is installed by `setup-godot.ps1`).
 | Coin | 5 | 6 | COIN |
 | Exit | Esc | | the two exit buttons together |
 
-The one button: tap to pass, hold to shoot, press for a high ball to head it, press away from the ball to slide. Just after a kick the joystick still steers the ball: sideways curls it, pulled back lifts it, pushed on keeps it low.
+The one button: tap to pass, hold to shoot, press for a high ball to head it, press away from the ball to slide. Throw-ins are taken by hand: turn with the joystick, tap for the nearest team mate that way or hold for a longer throw. Just after a kick the joystick still steers the ball: sideways curls it, pulled back lifts it, pushed on keeps it low.
 
 One credit for each player: START 1 plays against the computer, START 2 starts a two-player match with two credits. Left / right on the title screen choose the team. After 15 seconds without credits the computer plays a silent demonstration.
 

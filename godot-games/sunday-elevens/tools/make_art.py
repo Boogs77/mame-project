@@ -53,7 +53,7 @@ def torso(d, y, dx, dy):
     return left, width
 
 
-def standing(direction, swing, kick=False, jump=False):
+def standing(direction, swing, kick=False, jump=False, throw=False):
     """One figure about 12 pixels tall, feet around row 13. swing -2..2: how far the left leg leads."""
     image, d = cell()
     dx, dy = DIRS[direction]
@@ -74,6 +74,8 @@ def standing(direction, swing, kick=False, jump=False):
     dot(d, 6 if dy else 7, 9 - up, 4 if dy else 3, 2, SHORTS)
     left, width = torso(d, 5 - up, dx, dy)
     for side, step in ((-1, -swing), (1, swing)):
+        if throw:
+            continue
         if dy:
             x = left - 1 if side < 0 else left + width
             y = 5 - up + (dy * step) // 2
@@ -86,6 +88,10 @@ def standing(direction, swing, kick=False, jump=False):
         dot(d, x, y, 1, 2, SHIRT)
         dot(d, x, y + 2, 1, 1, SKIN)
     head(d, 6 + dx, 1 - up, dx, dy)
+    if throw:  # both arms up beside the head, hands meeting under the ball
+        for x in (5 + dx, 10 + dx):
+            dot(d, x, 2, 1, 4, SHIRT)
+            dot(d, x, 0, 1, 2, SKIN)
     return image
 
 
@@ -133,12 +139,13 @@ def cheering(frame):
 
 
 def players():
-    """Columns: run x4, stand, kick, header. Rows 0-7: directions. Row 8: slide in each direction.
+    """Columns: run x4, stand, kick, header, throw-in. Rows 0-7: directions. Row 8: slide in each direction.
     Row 9: down, cheer x2. Row 10: dive in each direction."""
     sheet = Image.new("RGBA", (128, 176), (0, 0, 0, 0))
     for direction in range(8):
         frames = [standing(direction, s) for s in (2, 0, -2, 0)]
-        frames += [standing(direction, 0), standing(direction, -1, kick=True), standing(direction, 1, jump=True)]
+        frames += [standing(direction, 0), standing(direction, -1, kick=True), standing(direction, 1, jump=True),
+                   standing(direction, 0, throw=True)]
         for i, frame in enumerate(frames):
             sheet.paste(frame, (i * 16, direction * 16))
         sheet.paste(lying(direction), (direction * 16, 128))

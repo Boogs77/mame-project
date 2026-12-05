@@ -6,7 +6,7 @@ Otto giochi: Tin Sparrows, Dune Spikers, Noggin Volley, Rooftop Rivals, Midnight
 
 ## Cosa c'è
 
-* `roms/` le sette ROM (Mega Drive, nessun BIOS)
+* `roms/` le otto ROM (Mega Drive, nessun BIOS)
 * `snap/` le anteprime, `marquee/` le insegne col nome
 * `Homebrew.txt` l'elenco per Attract-Mode Plus
 * `install.sh` lo script di installazione

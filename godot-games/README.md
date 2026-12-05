@@ -2,6 +2,10 @@
 
 Games made with Godot 4.7 live here, one folder per game. They run natively on Windows and Linux, **not in MAME**; the Mega Drive games for MAME stay in `games/`.
 
+## Games
+
+- [sunday-elevens](sunday-elevens/) - eleven-a-side football, made for the cabinet; not yet tried there.
+
 ## Setup (on each PC)
 
     powershell -ExecutionPolicy Bypass -File setup-godot.ps1
@@ -15,4 +19,4 @@ This puts the editor and the 64-bit Windows and Linux export templates in `tools
 
 ## Cabinet
 
-The target of the other arcade game for the cabinet, Scrapstorm, is 320x240 doubled to 640x480 at 60 Hz, with MAME's default keys. Use the same for new games. No game in this folder yet; nothing has been tried on the cabinet.
+The target of the other arcade game for the cabinet, Scrapstorm, is 320x240 doubled to 640x480 at 60 Hz, with MAME's default keys. Use the same for new games. Nothing has been tried on the cabinet.

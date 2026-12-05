@@ -1,4 +1,4 @@
-# Sunday Sevens: first draft
+# Football: Sunday Sevens and Sunday Elevens
 
 Status: prototype for the Mega Drive ([method](making-games.md)).
 
@@ -31,3 +31,7 @@ The player nearest the ball is controlled automatically. Before the other animat
 ## Decisions (5/12/2026)
 
 Mega Drive first (Godot may be tried again later), seven a side, against the computer or two players, invented teams, single match. Name: Sunday Sevens, provisional. The prototype is in [games/sunday-sevens](../games/sunday-sevens/); the Technical target above applies to a later Godot version.
+
+## Godot version: Sunday Elevens (5/12/2026)
+
+In [godot-games/sunday-elevens](../godot-games/sunday-elevens/). Eleven a side (4-4-2), one button, pitch 510x700 on a 320x240 screen (about 63% of the width and a third of the length visible), figures about 12 pixels tall. Tap to pass, hold to shoot, press for a high ball to head it, press away from the ball to slide; after a kick the joystick curls, lifts or keeps the ball low. Goalkeepers dive. To be judged by hand.

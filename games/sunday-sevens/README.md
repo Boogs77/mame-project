@@ -20,7 +20,7 @@ The ready-made ROM is [release/sundaysevens.bin](release/sundaysevens.bin). On W
 
 ## What there is
 
-- Four invented teams, a scrolling pitch, two halves of two minutes, a draw is possible.
+- Twenty Italian cities in their traditional kits (the line-up of the 2026-27 top division, without club names or badges) and four invented clubs, with a change kit when two sides look alike; a scrolling pitch, two halves of two minutes, a draw is possible.
 - The ball is nudged ahead of the runner and can be lost on a sharp turn.
 - Goalkeepers move by themselves. Goals, throw-ins, corners and goal kicks.
 - After 15 seconds on the title screen the computer plays both teams.

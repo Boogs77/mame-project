@@ -43,16 +43,45 @@ typedef struct
 
 typedef struct
 {
-    const char *name;
-    u16 shirt, shade, shorts, socks;
+    const char *name, *colours; // name: 9 characters at most, to fit the score line
+    u16 shirt, shade, stripe, shorts, socks;
+    u8 family; // kits of the same family look alike on the pitch
 } Team;
 
-static const Team TEAMS[4] = {
-    { "REDBRICK ", 0x000C, 0x0008, 0x0EEE, 0x000C },
-    { "BLUEHERON", 0x0C40, 0x0820, 0x0EEE, 0x0C40 },
-    { "GREENGAGE", 0x0EEE, 0x0AAA, 0x0262, 0x0EEE },
-    { "NIGHTOWLS", 0x0444, 0x0222, 0x0222, 0x0A4A },
+enum { F_BLUE, F_BLUEBLACK, F_DARK, F_GREEN, F_RED, F_REDBLACK, F_REDBLUE, F_VIOLET, F_WHITE, F_YELLOW };
+
+// Italian cities in their traditional colours (no club names or badges), then four invented clubs.
+static const Team TEAMS[] = {
+    { "BERGAMO", "BLACK AND BLUE", 0x0A20, 0x0610, 0x0222, 0x0222, 0x0222, F_BLUEBLACK },
+    { "BOLOGNA", "RED AND BLUE", 0x000A, 0x0006, 0x0820, 0x0EEE, 0x0820, F_REDBLUE },
+    { "CAGLIARI", "RED AND BLUE", 0x000A, 0x0006, 0x0820, 0x0820, 0x0EEE, F_REDBLUE },
+    { "COMO", "ROYAL BLUE", 0x0C40, 0x0820, 0x0C40, 0x0EEE, 0x0EEE, F_BLUE },
+    { "FIRENZE", "VIOLET", 0x0A28, 0x0616, 0x0A28, 0x0A28, 0x0A28, F_VIOLET },
+    { "FROSINONE", "YELLOW AND BLUE", 0x00CE, 0x008A, 0x00CE, 0x0C40, 0x00CE, F_YELLOW },
+    { "GENOVA", "RED AND BLUE", 0x000A, 0x0006, 0x0820, 0x0820, 0x0820, F_REDBLUE },
+    { "LECCE", "YELLOW AND RED", 0x00CE, 0x008A, 0x000C, 0x000C, 0x00CE, F_YELLOW },
+    { "MILANO RN", "RED AND BLACK", 0x000C, 0x0008, 0x0222, 0x0EEE, 0x0222, F_REDBLACK },
+    { "MILANO NA", "BLACK AND BLUE", 0x0E60, 0x0A40, 0x0222, 0x0222, 0x0222, F_BLUEBLACK },
+    { "MONZA", "RED AND WHITE", 0x002E, 0x000A, 0x002E, 0x0EEE, 0x002E, F_RED },
+    { "NAPOLI", "SKY BLUE", 0x0EA2, 0x0A62, 0x0EA2, 0x0EEE, 0x0EEE, F_BLUE },
+    { "PARMA", "WHITE AND BLACK", 0x0EEE, 0x0AAA, 0x0EEE, 0x0222, 0x0EEE, F_WHITE },
+    { "ROMA GR", "YELLOW AND DARK RED", 0x0208, 0x0204, 0x0208, 0x0EEE, 0x008E, F_RED },
+    { "ROMA BC", "WHITE AND PALE BLUE", 0x0EC8, 0x0A86, 0x0EC8, 0x0EEE, 0x0EEE, F_BLUE },
+    { "SASSUOLO", "GREEN AND BLACK", 0x0282, 0x0151, 0x0222, 0x0222, 0x0222, F_GREEN },
+    { "TORINO BN", "WHITE AND BLACK", 0x0EEE, 0x0AAA, 0x0222, 0x0EEE, 0x0EEE, F_WHITE },
+    { "TORINO GR", "MAROON", 0x0224, 0x0112, 0x0224, 0x0EEE, 0x0222, F_RED },
+    { "UDINE", "WHITE AND BLACK", 0x0EEE, 0x0AAA, 0x0222, 0x0222, 0x0EEE, F_WHITE },
+    { "VENEZIA", "BLACK ORANGE GREEN", 0x0222, 0x0000, 0x006E, 0x0222, 0x0282, F_DARK },
+    { "REDBRICK", "INVENTED CLUB", 0x000C, 0x0008, 0x000C, 0x0EEE, 0x000C, F_RED },
+    { "BLUEHERON", "INVENTED CLUB", 0x0C40, 0x0820, 0x0C40, 0x0EEE, 0x0C40, F_BLUE },
+    { "GREENGAGE", "INVENTED CLUB", 0x0EEE, 0x0AAA, 0x0EEE, 0x0262, 0x0EEE, F_WHITE },
+    { "NIGHTOWLS", "INVENTED CLUB", 0x0444, 0x0222, 0x0444, 0x0222, 0x0A4A, F_DARK },
 };
+#define TEAM_COUNT (sizeof(TEAMS) / sizeof(TEAMS[0]))
+
+// worn by the second side when both kits look alike
+static const Team CHANGE_WHITE = { "", "", 0x0EEE, 0x0AAA, 0x0EEE, 0x0EEE, 0x0EEE, F_WHITE };
+static const Team CHANGE_DARK = { "", "", 0x0620, 0x0410, 0x0620, 0x0620, 0x0620, F_DARK };
 
 // Eight directions, clockwise from north.
 static const s16 DIR_X[8] = { 0, 181, 256, 181, 0, -181, -256, -181 };
@@ -69,11 +98,12 @@ static Ball ball;
 static Sprite *sprBall, *sprShadow, *sprMark[2];
 static u16 pad[2], pressed[2];
 static u8 humans;       // 0 = demonstration, 1 or 2
-static u8 pick[2] = { 0, 1 };
+static u8 pick[2] = { 8, 11 };
 static u8 score[2];
 static u8 half;
 static u16 clockSec, clockFrames;
 static s16 camX, camY;
+static s32 aimX, aimY, viewX, viewY; // camera target and position, in 1/256 pixel
 static s16 controlled[2];
 static u8 charge[2];
 static s8 lastTouch;    // team that last touched the ball
@@ -529,21 +559,27 @@ static void movePlayer(Player *p)
 static void teamColours(void)
 {
     u16 t, colours[16];
+    u16 keeperShirt = 0x00CE, keeperShade = 0x008A; // yellow
     for (t = 0; t < 2; t++)
     {
         const Team *team = &TEAMS[pick[t]];
+        if (t && team->family == TEAMS[pick[0]].family)
+            team = team->family == F_WHITE ? &CHANGE_DARK : &CHANGE_WHITE;
+        if (team->family == F_YELLOW) { keeperShirt = 0x04E4; keeperShade = 0x0282; } // lime
         memcpy(colours, players.palette->data, sizeof(colours));
         colours[4] = team->shirt;
         colours[5] = team->shade;
         colours[6] = team->shorts;
         colours[8] = team->socks;
+        colours[10] = team->stripe;
         PAL_setColors(PAL1 * 16 + t * 16, colours, 16, CPU);
     }
     memcpy(colours, players.palette->data, sizeof(colours));
-    colours[4] = 0x00CE; // goalkeepers
-    colours[5] = 0x008A;
+    colours[4] = keeperShirt; // goalkeepers
+    colours[5] = keeperShade;
     colours[6] = 0x0222;
-    colours[8] = 0x00CE;
+    colours[8] = keeperShirt;
+    colours[10] = keeperShirt;
     PAL_setColors(PAL3 * 16, colours, 16, CPU);
 }
 
@@ -640,9 +676,11 @@ static void titleText(void)
     say("S U N D A Y   S E V E N S", 5);
     say("SEVEN A SIDE", 7);
     sprintf(line, "P1  < %s >", TEAMS[pick[0]].name);
-    say(line, 12);
+    say(line, 11);
+    say(TEAMS[pick[0]].colours, 12);
     sprintf(line, "P2  < %s >", TEAMS[pick[1]].name);
-    say(line, 14);
+    say(line, 15);
+    say(TEAMS[pick[1]].colours, 16);
     say("PAD 1 START : AGAINST THE COMPUTER", 19);
     say("PAD 2 START : TWO PLAYERS", 21);
     say("A PASS - HOLD SHOOT - B HIGH BALL", 24);
@@ -786,10 +824,16 @@ static void draw(void)
     u16 i;
     s16 tx = clamp(PIX(ball.x) + (ball.vx >> 4) - 160, 0, 512 - 320);
     s16 ty = clamp(PIX(ball.y) + (ball.vy >> 4) - 112, 0, 512 - 224);
-    camX += clamp((tx - camX) >> 2, -6, 6);
-    camY += clamp((ty - camY) >> 2, -6, 6);
-    VDP_setHorizontalScroll(BG_B, -camX);
-    VDP_setVerticalScroll(BG_B, camY);
+    // two soft steps: every touch changes the ball's speed, the camera must not jerk with it
+    aimX += (SUB(tx) - aimX) >> 3;
+    aimY += (SUB(ty) - aimY) >> 3;
+    viewX += clamp((aimX - viewX) >> 3, -SUB(8), SUB(8));
+    viewY += clamp((aimY - viewY) >> 3, -SUB(8), SUB(8));
+    camX = PIX(viewX + 128);
+    camY = PIX(viewY + 128);
+    // applied at VBlank, together with the sprites
+    VDP_setHorizontalScrollVSync(BG_B, -camX);
+    VDP_setVerticalScrollVSync(BG_B, camY);
 
     for (i = 0; i < PLAYERS; i++)
     {
@@ -873,6 +917,8 @@ int main(bool hard)
     }
     camX = MID_X - 160;
     camY = MID_Y - 112;
+    aimX = viewX = SUB(camX);
+    aimY = viewY = SUB(camY);
     setRandomSeed(1234);
     title();
 
@@ -888,9 +934,9 @@ int main(bool hard)
             for (side = 0; side < 2; side++)
                 if (pressed[side] & (BUTTON_LEFT | BUTTON_RIGHT))
                 {
-                    u8 step = (pressed[side] & BUTTON_RIGHT) ? 1 : 3;
-                    pick[side] = (pick[side] + step) & 3;
-                    if (pick[side] == pick[side ^ 1]) pick[side] = (pick[side] + step) & 3;
+                    u8 step = (pressed[side] & BUTTON_RIGHT) ? 1 : TEAM_COUNT - 1;
+                    pick[side] = (pick[side] + step) % TEAM_COUNT;
+                    if (pick[side] == pick[side ^ 1]) pick[side] = (pick[side] + step) % TEAM_COUNT;
                     teamColours();
                     titleText();
                 }

@@ -17,7 +17,8 @@ PITCH_PAL = [
 PLAYER_PAL = [
     (255, 0, 255), (0, 0, 0), (255, 182, 146), (182, 109, 73), (218, 36, 36),
     (146, 0, 0), (255, 255, 255), (73, 36, 0), (218, 218, 218), (36, 36, 36),
-] + [(0, 0, 0)] * 6
+    (255, 218, 218),  # 10: shirt stripes (same colour as the shirt for plain kits)
+] + [(0, 0, 0)] * 5
 
 DIRS = [(0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1)]
 
@@ -113,6 +114,8 @@ def standing(direction, swing, kick=False):
     left = 8 - width // 2
     dot(d, left, 6 - bob, width, 4, 4)
     dot(d, left + (0 if dx > 0 else width - 1), 6 - bob, 1, 4, 5)
+    for column in range(1, width - 1, 2):
+        dot(d, left + column, 6 - bob, 1, 4, 10)
     dot(d, left, 10 - bob, width, 2, 6)
     # arms swing against the legs
     for side, step in ((-1, -swing), (1, swing)):
@@ -153,6 +156,8 @@ def lying(direction):
     at(-6, 3, 7)
     at(-2, 5, 4)
     at(0, 4, 4)
+    for along in (-2, 0):
+        at(along, 1, 10)
     at(2, 4, 6)
     at(4, 2, 2)
     at(5, 2, 8)

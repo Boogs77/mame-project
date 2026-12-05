@@ -13,12 +13,13 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 | [Midnight Moggy](games/midnight-moggy/) - alley platformer with rooms to win | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Sigil Spire](games/sigil-spire/) - isometric adventure, 5 worlds of 10 connected rooms | Sega Mega Drive / Genesis | Playable, tested in MAME 0.289 on Windows |
 | [Scarlet Scarf](games/scarlet-scarf/) - adventure platformer, work in progress (13 screens) | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
+| [Sunday Sevens](games/sunday-sevens/) - seven-a-side football seen from above, work in progress | Sega Mega Drive / Genesis | Prototype, tested in MAME 0.289 on Windows |
 
 Every game except Scarlet Scarf can be played by two: press Start on pad 2.
 
 ## Game menu (Windows)
 
-Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow; set `MAMEDIR` if MAME is not in `Documents\Mostro\mame0289b_x64`. It is driven by mouse and keyboard only.
+Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow. It uses the MAME installed in `mame/` by `setup-mame.ps1`, otherwise `Documents\Mostro\mame0289b_x64`; set `MAMEDIR` to use another one. It is driven by mouse and keyboard only.
 
 ## Platform
 
@@ -34,14 +35,21 @@ MAME emulates existing hardware, so games are written for a machine it emulates:
 ## Layout
 
 - `games/` - one folder per game
+- `godot-games/` - [games made with Godot](godot-games/README.md), outside MAME
 - `docs/` - [how we make games for MAME](docs/making-games.md)
 - `frontend/` - how to install the games on the cabinet, previews and marquees
 - `menu.pyw` - the Windows game menu
 - `cabinet/` - ready-to-copy package with install script (rebuild it with `python frontend/make_cabinet.py`)
 - `games/<game>/release/` - ready-made ROMs
-- `tools/` - local SGDK and Java (not in the repository)
+- `tools/` - local SGDK, Java and Godot (not in the repository)
 
 ## Setup (Windows)
+
+To play, get MAME 0.289 into `mame/` (not in the repository):
+
+    powershell -ExecutionPolicy Bypass -File setup-mame.ps1
+
+To build the games, run `powershell -ExecutionPolicy Bypass -File setup-sgdk.ps1` (steps 1 and 2 below) and install Python:
 
 1. Extract [SGDK 2.11](https://github.com/Stephane-D/SGDK/releases/tag/v2.11) into `tools/sgdk/`.
 2. Extract a Java 21 runtime (for example Eclipse Temurin JRE) into `tools/jre/`.

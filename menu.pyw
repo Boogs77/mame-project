@@ -10,7 +10,10 @@ from PIL import Image, ImageTk
 
 HERE = Path(__file__).resolve().parent
 ART = HERE / "frontend" / "artwork"
-MAME_DIR = Path(os.environ.get("MAMEDIR", Path.home() / "Documents" / "Mostro" / "mame0289b_x64"))
+LOCAL_MAME = HERE / "mame" / "mame0289b_x64"  # installed by setup-mame.ps1
+if not (LOCAL_MAME / "mame.exe").exists():
+    LOCAL_MAME = Path.home() / "Documents" / "Mostro" / "mame0289b_x64"
+MAME_DIR = Path(os.environ.get("MAMEDIR", LOCAL_MAME))
 
 # title, folder, ROM name, MAME system, short description
 GAMES = [
@@ -28,6 +31,8 @@ GAMES = [
      "Mondi sospesi, 50 stanze collegate. Frecce, Ctrl salto, Alt congela, Spazio piuma, 1 start."),
     ("Scarlet Scarf", "scarlet-scarf", "scarletscarf", "genesis",
      "PROTOTIPO platform. Frecce: tocco = passo, tenute = corsa. Alt cauto, Ctrl salto, su/giu sali e scendi, 1 start."),
+    ("Sunday Sevens", "sunday-sevens", "sundaysevens", "genesis",
+     "PROTOTIPO calcio a 7. Frecce, Ctrl passa / tieni per tirare o scivolata, Alt palla alta, 1 start."),
 ]
 
 BACK, FRONT, MARK = "#101018", "#e8e8f0", "#ffd028"

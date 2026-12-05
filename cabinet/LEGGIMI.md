@@ -1,6 +1,6 @@
 # I nostri giochi per il cabinato
 
-Sette giochi: Tin Sparrows, Dune Spikers, Noggin Volley, Rooftop Rivals, Midnight Moggy, Sigil Spire, Scarlet Scarf (prototipo). Facoltativi: si installano solo se si decide di metterli.
+Otto giochi: Tin Sparrows, Dune Spikers, Noggin Volley, Rooftop Rivals, Midnight Moggy, Sigil Spire, Scarlet Scarf (prototipo), Sunday Sevens (prototipo di calcio). Facoltativi: si installano solo se si decide di metterli.
 
 **Non ancora provato sul cabinato.** Lo script è stato provato solo sul PC, con cartelle finte.
 
@@ -26,4 +26,4 @@ Eliminare il display dal menu, poi `~/shared/homebrew` e i file `emulators/Homeb
 
 ## Comandi
 
-Joystick, tre pulsanti (A, B, C) e Start. Un Mega Drive non ha l'ingresso gettoni: si parte con Start. Scarlet Scarf è per un giocatore (comandi: A salto, B passo cauto e appiglio in aria, giù accovaccia). Negli altri si può giocare in due, premendo Start sul secondo comando: sfida diretta in Tin Sparrows (duello), Dune Spikers, Noggin Volley e Rooftop Rivals; a turni in Midnight Moggy e Sigil Spire.
+Joystick, tre pulsanti (A, B, C) e Start. Un Mega Drive non ha l'ingresso gettoni: si parte con Start. Scarlet Scarf è per un giocatore (comandi: A salto, B passo cauto e appiglio in aria, giù accovaccia). Negli altri si può giocare in due, premendo Start sul secondo comando: sfida diretta in Tin Sparrows (duello), Dune Spikers, Noggin Volley e Rooftop Rivals; a turni in Midnight Moggy e Sigil Spire. Sunday Sevens: A passa, tenuto tira, senza palla scivolata; B palla alta.

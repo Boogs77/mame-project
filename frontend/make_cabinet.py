@@ -16,6 +16,7 @@ GAMES = [
     ("midnightmoggy", "midnight-moggy", "Midnight Moggy", 2, "Platform"),
     ("sigilspire", "sigil-spire", "Sigil Spire", 2, "Puzzle"),
     ("scarletscarf", "scarlet-scarf", "Scarlet Scarf", 1, "Platform"),
+    ("sundaysevens", "sunday-sevens", "Sunday Sevens", 2, "Sports"),
 ]
 
 HEADER = ("#Name;Title;Emulator;CloneOf;Year;Manufacturer;Category;Players;Rotation;Control;"

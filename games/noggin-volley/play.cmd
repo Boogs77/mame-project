@@ -1,5 +1,6 @@
 @echo off
 rem Run Noggin Volley in MAME. Set MAMEDIR if MAME is installed elsewhere.
+if not defined MAMEDIR if exist "%~dp0..\..\mame\mame0289b_x64\mame.exe" set "MAMEDIR=%~dp0..\..\mame\mame0289b_x64"
 if not defined MAMEDIR set "MAMEDIR=%USERPROFILE%\Documents\Mostro\mame0289b_x64"
 rem Use a local build if there is one, otherwise the ready-made ROM.
 set "ROM=%~dp0out\rom.bin"

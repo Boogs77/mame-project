@@ -166,13 +166,38 @@ def scarlet_scarf():
     return img
 
 
+def sunday_sevens():
+    img = gradient((20, 90, 20), (50, 160, 50))
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 40):
+        d.rectangle((x, 62, x + 19, H), fill=(36, 109, 36))
+    d.line((0, 62, W, 62), fill=(255, 255, 255))
+    sheet = Image.open(GAMES / "sunday-sevens" / "res" / "players.png")
+    for x, row, colour, flip in ((14, 2, (218, 36, 36), False), (266, 2, (36, 90, 218), True)):
+        raw = sheet.crop((0, row * 16, 16, row * 16 + 16))
+        alpha = Image.new("L", raw.size)
+        alpha.putdata([0 if v == 0 else 255 for v in raw.getdata()])
+        palette = raw.getpalette()
+        palette[12:15] = colour
+        raw.putpalette(palette)
+        figure = raw.convert("RGB").convert("RGBA")
+        figure.putalpha(alpha)
+        if flip:
+            figure = figure.transpose(Image.FLIP_LEFT_RIGHT)
+        img.alpha_composite(figure.resize((40, 40), Image.NEAREST), (x, 40))
+    d.ellipse((154, 68, 166, 80), fill=(255, 255, 255), outline=(0, 0, 0))
+    title(img, "SUNDAY SEVENS", (255, 218, 36), (20, 40, 20), 32, margin=120)
+    return img
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     for rom, draw in (("tinsparrows", tin_sparrows), ("dunespikers", dune_spikers),
                       ("nogginvolley", noggin_volley), ("rooftoprivals", rooftop_rivals),
                       ("midnightmoggy", midnight_moggy),
                       ("sigilspire", sigil_spire),
-                      ("scarletscarf", scarlet_scarf)):
+                      ("scarletscarf", scarlet_scarf),
+                      ("sundaysevens", sunday_sevens)):
         draw().convert("RGB").resize((W * K, H * K), Image.NEAREST).save(OUT / f"{rom}.png")
     print("marquees written")
 

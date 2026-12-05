@@ -6,3 +6,4 @@ rooftoprivals;Rooftop Rivals;Homebrew;;2026;Classic Arcade;Artillery;2;0;joystic
 midnightmoggy;Midnight Moggy;Homebrew;;2026;Classic Arcade;Platform;2;0;joystick (8-way);good;1;raster;;;;3
 sigilspire;Sigil Spire;Homebrew;;2026;Classic Arcade;Puzzle;2;0;joystick (8-way);good;1;raster;;;;3
 scarletscarf;Scarlet Scarf;Homebrew;;2026;Classic Arcade;Platform;1;0;joystick (8-way);good;1;raster;;;;3
+sundaysevens;Sunday Sevens;Homebrew;;2026;Classic Arcade;Sports;2;0;joystick (8-way);good;1;raster;;;;3

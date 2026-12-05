@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Game menu for Windows: pick a game by its marquee and preview, Enter starts it in MAME."""
-import os
 import subprocess
 import tkinter as tk
 from pathlib import Path
@@ -10,10 +9,7 @@ from PIL import Image, ImageTk
 
 HERE = Path(__file__).resolve().parent
 ART = HERE / "frontend" / "artwork"
-LOCAL_MAME = HERE / "mame" / "mame0289b_x64"  # installed by setup-mame.ps1
-if not (LOCAL_MAME / "mame.exe").exists():
-    LOCAL_MAME = Path.home() / "Documents" / "Mostro" / "mame0289b_x64"
-MAME_DIR = Path(os.environ.get("MAMEDIR", LOCAL_MAME))
+MAME_DIR = HERE / "mame" / "mame0289b_x64"  # installed by setup-mame.ps1
 
 # title, folder, ROM name, MAME system, short description
 GAMES = [

@@ -19,7 +19,7 @@ Every game except Scarlet Scarf can be played by two: press Start on pad 2.
 
 ## Game menu (Windows)
 
-Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow. It uses the MAME installed in `mame/` by `setup-mame.ps1`, otherwise `Documents\Mostro\mame0289b_x64`; set `MAMEDIR` to use another one. It is driven by mouse and keyboard only.
+Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow. Like every `play.cmd`, it uses only the MAME installed in `mame/` by `setup-mame.ps1`. It is driven by mouse and keyboard only.
 
 ## Platform
 

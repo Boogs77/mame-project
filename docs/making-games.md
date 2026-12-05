@@ -40,6 +40,8 @@ games/<game>/
 
 ## Testing in MAME
 
+- On the PC use only the MAME in `mame/` of this repository (installed by `setup-mame.ps1`), for play and for tests.
+
 - Automatic runs use a Lua script given with `-autoboot_script`. The script must keep a reference to the frame notifier, otherwise it stops being called.
 - Configuration, NVRAM and snapshots of test runs go in a temporary folder.
 - Scripted input shows that moves work; it does not show that they feel good. That takes a person playing.

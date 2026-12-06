@@ -1,0 +1,14 @@
+# Cache di Godot, si rigenera da sola
+.godot/
+
+# Export (eseguibili pronti): vanno nelle Release di GitHub, non nel repository
+export/
+*.x86_64
+*.exe
+*.pck
+*.zip
+
+# File di sistema
+.DS_Store
+Thumbs.db
+desktop.ini

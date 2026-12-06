@@ -1,0 +1,43 @@
+; Scrapstorm - progetto Godot 4
+; VERSIONE VERTICALE (Scrapstorm V): risoluzione logica 240x320 in piedi. Copia di lavoro: la versione orizzontale resta quella di Stefano.
+
+config_version=5
+
+[application]
+
+config/name="Scrapstorm V"
+config/description="Sparatutto a schermo fisso per 2 giocatori, pensato per cabinato arcade."
+run/main_scene="res://main.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="scrapstorm_v"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0, 0, 0, 1)
+
+[autoload]
+
+Art="*res://scripts/art.gd"
+Store="*res://scripts/store.gd"
+Sfx="*res://scripts/sfx.gd"
+Music="*res://scripts/music.gd"
+
+[display]
+
+window/size/viewport_width=240
+window/size/viewport_height=320
+window/size/window_width_override=720
+window/size/window_height_override=960
+window/stretch/mode="viewport"
+window/stretch/scale_mode="integer"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

@@ -1,0 +1,37 @@
+; Sunday Elevens V - the vertical version, Godot 4 project.
+; The game is 240x320 upright (SubViewport), shown rotated in a 320x240 frame stretched 4x2 to 1280x480
+; for the vertical 15 kHz cabinet (see rotator.gd).
+
+config_version=5
+
+[application]
+
+config/name="Sunday Elevens V"
+config/description="Eleven-a-side football seen from above for one or two players, made for an arcade cabinet."
+run/main_scene="res://rotator.tscn"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="sundayelevens_v"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0, 0, 0, 1)
+
+[display]
+
+window/size/viewport_width=320
+window/size/viewport_height=240
+window/size/window_width_override=1280
+window/size/window_height_override=480
+window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
+
+[physics]
+
+common/physics_ticks_per_second=60
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

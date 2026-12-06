@@ -1,5 +1,5 @@
 ; Scrapstorm - progetto Godot 4
-; VERSIONE VERTICALE (Scrapstorm V): risoluzione logica 240x320 in piedi. Copia di lavoro: la versione orizzontale resta quella di Stefano.
+; VERSIONE VERTICALE (Scrapstorm V): gioco 240x320 in piedi (SubViewport), mostrato ruotato in un quadro 320x240 stirato 4x2 su 1280x480 (rotator.gd). Copia di lavoro: la versione orizzontale resta quella di Stefano.
 
 config_version=5
 
@@ -7,7 +7,7 @@ config_version=5
 
 config/name="Scrapstorm V"
 config/description="Sparatutto a schermo fisso per 2 giocatori, pensato per cabinato arcade."
-run/main_scene="res://main.tscn"
+run/main_scene="res://rotator.tscn"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="scrapstorm_v"
 config/features=PackedStringArray("4.7", "GL Compatibility")
@@ -23,12 +23,12 @@ Music="*res://scripts/music.gd"
 
 [display]
 
-window/size/viewport_width=240
-window/size/viewport_height=320
-window/size/window_width_override=720
-window/size/window_height_override=960
-window/stretch/mode="viewport"
-window/stretch/scale_mode="integer"
+window/size/viewport_width=320
+window/size/viewport_height=240
+window/size/window_width_override=1280
+window/size/window_height_override=480
+window/stretch/mode="canvas_items"
+window/stretch/aspect="ignore"
 
 [physics]
 

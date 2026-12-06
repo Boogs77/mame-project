@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Game menu for Windows: pick a game by its marquee and preview, Enter starts it in MAME."""
+"""Game menu for Windows: pick a game by its marquee and preview, Enter starts it (MAME or Godot)."""
 import subprocess
 import tkinter as tk
 from pathlib import Path
@@ -10,8 +10,11 @@ from PIL import Image, ImageTk
 HERE = Path(__file__).resolve().parent
 ART = HERE / "frontend" / "artwork"
 MAME_DIR = HERE / "mame" / "mame0289b_x64"  # installed by setup-mame.ps1
+GODOT = HERE / "tools" / "godot" / "Godot_v4.7.2-stable_win64.exe"  # installed by setup-godot.ps1
 
-# title, folder, ROM name, MAME system, short description
+# title, folder, ROM name, system, short description.
+# system "genesis" = Mega Drive in MAME, folder under games/; "genesis-rol" = a vertical Mega Drive game,
+# MAME rotates it upright (-rol); "godot" = a Godot project, folder is its path from this folder.
 GAMES = [
     ("Tin Sparrows", "tin-sparrows", "tinsparrows", "genesis",
      "Squadra vista dall'alto. Frecce, Ctrl fuoco, Alt granata, 1 start."),
@@ -29,6 +32,14 @@ GAMES = [
      "PROTOTIPO platform. Frecce: tocco = passo, tenute = corsa. Alt cauto, Ctrl salto, su/giu sali e scendi, 1 start."),
     ("Sunday Sevens", "sunday-sevens", "sundaysevens", "genesis",
      "PROTOTIPO calcio a 7. Frecce, Ctrl passa / tieni per tirare o scivolata, Alt palla alta, 1 start."),
+    ("Tin Sparrows V", "tin-sparrows-vertical", "tinsparrowsv", "genesis-rol",
+     "VERTICALE. Come Tin Sparrows, schermo in piedi. Frecce, Ctrl fuoco, Alt granata, Spazio mira fissa, 1 start."),
+    ("Sunday Sevens V", "sunday-sevens-vertical", "sundaysevensv", "genesis-rol",
+     "VERTICALE. Come Sunday Sevens, campo in piedi. Frecce, Ctrl passa / tieni per tirare, Alt palla alta, 1 start."),
+    ("Sunday Elevens V", "godot-games/sunday-elevens-vertical", "sundayelevensv", "godot",
+     "VERTICALE, Godot. Calcio a 11, un pulsante. Frecce, Ctrl, 5 gettone, 1 start. Si vede coricato: e' per il tubo girato."),
+    ("Scrapstorm V", "godot-games/scrapstorm-verticale/game", "scrapstormv", "godot",
+     "VERTICALE, Godot (copia di Scrapstorm di Stefano). Frecce, Ctrl fuoco, Alt magnete, Spazio saldatura, 5 gettone, 1 start."),
 ]
 
 BACK, FRONT, MARK = "#101018", "#e8e8f0", "#ffd028"
@@ -76,7 +87,16 @@ class Menu:
 
     def load(self, kind, rom, size):
         path = ART / kind / f"{rom}.png"
-        image = Image.open(path).convert("RGB") if path.exists() else Image.new("RGB", size, BACK)
+        if not path.exists():
+            return ImageTk.PhotoImage(Image.new("RGB", size, BACK))
+        image = Image.open(path).convert("RGB")
+        if abs(image.width / image.height - size[0] / size[1]) > 0.05:
+            # a picture of another shape (an upright game): fit it in the middle
+            scale = min(size[0] / image.width, size[1] / image.height)
+            fitted = image.resize((round(image.width * scale), round(image.height * scale)), Image.NEAREST)
+            canvas = Image.new("RGB", size, BACK)
+            canvas.paste(fitted, ((size[0] - fitted.width) // 2, (size[1] - fitted.height) // 2))
+            return ImageTk.PhotoImage(canvas)
         return ImageTk.PhotoImage(image.resize(size, Image.NEAREST))
 
     def selected(self):
@@ -94,14 +114,25 @@ class Menu:
         if self.process and self.process.poll() is None:
             return  # a game is already running
         _, folder, rom, system, _ = GAMES[self.selected()]
+        if system == "godot":
+            project = HERE / folder
+            for path in (GODOT, project / "project.godot"):
+                if not path.exists():
+                    messagebox.showerror("I nostri giochi", f"File non trovato:\n{path}\n(setup-godot.ps1 installa Godot)")
+                    return
+            self.process = subprocess.Popen([str(GODOT), "--path", str(project), "--", "--windowed"])
+            return
         mame = MAME_DIR / "mame.exe"
-        cart = HERE / "games" / folder / "release" / f"{rom}.bin"
+        # the vertical games keep their ROM name with a "v" and a "-v.bin" file
+        cart = HERE / "games" / folder / "release" / (f"{rom[:-1]}-v.bin" if system == "genesis-rol" else f"{rom}.bin")
         for path in (mame, cart):
             if not path.exists():
                 messagebox.showerror("I nostri giochi", f"File non trovato:\n{path}")
                 return
-        self.process = subprocess.Popen(
-            [str(mame), system, "-cart", str(cart), "-skip_gameinfo", "-window"], cwd=MAME_DIR)
+        command = [str(mame), "genesis", "-cart", str(cart), "-skip_gameinfo", "-window"]
+        if system == "genesis-rol":
+            command.append("-rol")
+        self.process = subprocess.Popen(command, cwd=MAME_DIR)
 
 
 if __name__ == "__main__":

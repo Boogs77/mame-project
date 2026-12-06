@@ -19,6 +19,13 @@ GAMES = [
     ("sundaysevens", "sunday-sevens", "Sunday Sevens", 2, "Sports"),
 ]
 
+# Vertical versions (Mega Drive): ROM name on the cabinet, game folder, ROM file, title, players, category.
+# They go in their own list, HomebrewVerticali, because MAME needs rotation options for them.
+VERTICAL = [
+    ("tinsparrowsv", "tin-sparrows-vertical", "tinsparrows-v.bin", "Tin Sparrows V", 2, "Shooter"),
+    ("sundaysevensv", "sunday-sevens-vertical", "sundaysevens-v.bin", "Sunday Sevens V", 2, "Sports"),
+]
+
 HEADER = ("#Name;Title;Emulator;CloneOf;Year;Manufacturer;Category;Players;Rotation;Control;"
           "Status;DisplayCount;DisplayType;AltRomname;AltTitle;Extra;Buttons")
 
@@ -39,6 +46,15 @@ def main():
     for rom, _, title, players, category in GAMES:
         lines.append(f"{rom};{title};Homebrew;;2026;Classic Arcade;{category};{players};0;joystick (8-way);good;1;raster;;;;3")
     write(OUT / "Homebrew.txt", "\n".join(lines) + "\n")
+    vlines = [HEADER]
+    for rom, folder, file, title, players, category in VERTICAL:
+        for source, target in ((ROOT / "games" / folder / "release" / file, OUT / "roms" / f"{rom}.bin"),
+                               (ART / "snap" / f"{rom}.png", OUT / "snap" / f"{rom}.png"),
+                               (ART / "marquee" / f"{rom}.png", OUT / "marquee" / f"{rom}.png")):
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        vlines.append(f"{rom};{title};HomebrewVerticali;;2026;Classic Arcade;{category};{players};90;joystick (8-way);good;1;raster;;;;3")
+    write(OUT / "HomebrewVerticali.txt", "\n".join(vlines) + "\n")
     print("cabinet package ready:", OUT)
 
 

@@ -5,6 +5,10 @@ set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 dest="${DEST:-$HOME/shared/homebrew}"
 mame="${MAME:-groovymame}"
+# Rotation options for the vertical games (HomebrewVerticali). -rol puts them upright on a normal
+# (horizontal) monitor: PC, Mostro. On the vertical cabinet the right options are still to be found: try
+#   VERT_ARGS="-norol -flipx -flipy"   then   VERT_ARGS="-rol"   (see LEGGIMI.md)
+vert_args="${VERT_ARGS:--rol}"
 
 mkdir -p "$dest/roms" "$dest/snap" "$dest/marquee"
 cp "$here"/roms/*.bin "$dest/roms/"
@@ -41,7 +45,26 @@ artwork    snap            $dest/snap
 EOF
 cp "$here/Homebrew.txt" "$romlist"
 echo "Emulator and game list written in $attract"
+
+# The vertical versions: their own emulator (rotation options) and list.
+emulator_v="$attract/emulators/HomebrewVerticali.cfg"
+romlist_v="$attract/romlists/HomebrewVerticali.txt"
+for f in "$emulator_v" "$romlist_v"; do
+    if [ -e "$f" ]; then cp "$f" "$f.bak"; echo "Old $f saved as $f.bak"; fi
+done
+cat > "$emulator_v" <<EOF
+executable           $mame
+args                 genesis $vert_args -cart "[romfilename]"
+rompath              $dest/roms
+romext               .bin
+system               Sega Genesis
+artwork    marquee         $dest/marquee
+artwork    snap            $dest/snap
+EOF
+cp "$here/HomebrewVerticali.txt" "$romlist_v"
+echo "Vertical games list written (MAME options: $vert_args)"
 echo
 echo "Test one game first:  $mame genesis -cart $dest/roms/tinsparrows.bin"
+echo "A vertical one:  $mame genesis $vert_args -cart $dest/roms/tinsparrowsv.bin"
 echo "Then in Attract-Mode: Configure > Displays > add a display named I NOSTRI GIOCHI"
-echo "and choose the collection/rom list 'Homebrew' and a layout."
+echo "and choose the collection/rom list 'Homebrew' (and 'HomebrewVerticali') and a layout."

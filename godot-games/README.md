@@ -5,6 +5,12 @@ Games made with Godot 4.7 live here, one folder per game. They run natively on W
 ## Games
 
 - [sunday-elevens](sunday-elevens/) - eleven-a-side football, made for the cabinet; not yet tried there.
+- [sunday-elevens-vertical](sunday-elevens-vertical/) - the same game for the vertical screen.
+- [scrapstorm-verticale](scrapstorm-verticale/) - vertical working copy of Scrapstorm.
+
+| | | |
+|:--:|:--:|:--:|
+| [![Sunday Elevens](../frontend/artwork/snap/sundayelevens.png)](sunday-elevens/)<br>Sunday Elevens | [![Sunday Elevens V](../frontend/artwork/snap/sundayelevensv.png)](sunday-elevens-vertical/)<br>Sunday Elevens V | [![Scrapstorm V](../frontend/artwork/snap/scrapstormv.png)](scrapstorm-verticale/)<br>Scrapstorm V |
 
 ## Setup (on each PC)
 

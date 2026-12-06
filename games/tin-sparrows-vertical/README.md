@@ -2,6 +2,8 @@
 
 Vertical-screen version of [Tin Sparrows](../tin-sparrows/) for the vertical cabinet. Same game, same rules and missions; the picture stands upright on a 224x320 screen. **MAME must run it with `-rol`** (`play.cmd` does). On a vertical monitor MAME already rotates games with `rol 1` in `mame.ini`.
 
+![Tin Sparrows V screenshot](../../frontend/artwork/snap/tinsparrowsv.png)
+
 How: the game still runs in Mega Drive space (320x224). `tools/make_assets.py` rotates art and maps by 90 degrees; `src/main.c` rotates the pad (screen up = hardware east), uses a rotated font and swaps the few places where up and down matter (hut spawn point, grenade arc, sprite sorting, HUD). Text is laid out on 28 columns x 40 rows. Keep it in step with the horizontal game: a change to `games/tin-sparrows` is made here too.
 
 An original top-down squad shooter for the Sega Mega Drive. Lead three soldiers in tin helmets, blow up every hut and leave no foe standing. It borrows the general idea of the squad shooter genre; name, characters, graphics, sounds, maps and code are original.

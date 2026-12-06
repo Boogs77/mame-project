@@ -2,6 +2,8 @@
 
 An original alley platformer for the Sega Mega Drive, in the genre of early cat-in-the-alley games: a calico climbs the clothes lines, slips into a lit window and wins the room inside. Name, characters, rooms, graphics, sounds and code are original.
 
+![Midnight Moggy screenshot](../../frontend/artwork/snap/midnightmoggy.png)
+
 ## Play
 
 The ready-made ROM is [release/midnightmoggy.bin](release/midnightmoggy.bin). On Windows double-click `play.cmd`.

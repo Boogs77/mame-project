@@ -2,6 +2,8 @@
 
 An original turn-based artillery duel for the Sega Mega Drive, in the tradition of the old BASIC throwing games: two cats lob flower pots at each other across a random skyline. Names, characters, graphics, sounds and code are original.
 
+![Rooftop Rivals screenshot](../../frontend/artwork/snap/rooftoprivals.png)
+
 ## Play
 
 The ready-made ROM is [release/rooftoprivals.bin](release/rooftoprivals.bin). On Windows double-click `play.cmd`.

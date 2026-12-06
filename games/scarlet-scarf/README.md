@@ -2,6 +2,8 @@
 
 An original adventure platformer for the Sega Mega Drive, in the genre of fluid, cinematic jumping and climbing games: a courier with a red scarf crosses a mountain monastery by night. Hero, setting, levels, art and code are original; the movements follow free motion capture recordings of real people. This is a work in progress, not a finished game.
 
+![Scarlet Scarf screenshot](../../frontend/artwork/snap/scarletscarf.png)
+
 ## Play
 
 The ready-made ROM is [release/scarletscarf.bin](release/scarletscarf.bin). On Windows double-click `play.cmd` or use the game menu.

@@ -17,6 +17,22 @@ Original arcade-style homebrew games that run in [MAME](https://www.mamedev.org/
 
 Every game except Scarlet Scarf can be played by two: press Start on pad 2.
 
+## Screenshots
+
+| | | |
+|:--:|:--:|:--:|
+| [![Tin Sparrows](frontend/artwork/snap/tinsparrows.png)](games/tin-sparrows/)<br>Tin Sparrows | [![Dune Spikers](frontend/artwork/snap/dunespikers.png)](games/dune-spikers/)<br>Dune Spikers | [![Noggin Volley](frontend/artwork/snap/nogginvolley.png)](games/noggin-volley/)<br>Noggin Volley |
+| [![Rooftop Rivals](frontend/artwork/snap/rooftoprivals.png)](games/rooftop-rivals/)<br>Rooftop Rivals | [![Midnight Moggy](frontend/artwork/snap/midnightmoggy.png)](games/midnight-moggy/)<br>Midnight Moggy | [![Sigil Spire](frontend/artwork/snap/sigilspire.png)](games/sigil-spire/)<br>Sigil Spire |
+| [![Scarlet Scarf](frontend/artwork/snap/scarletscarf.png)](games/scarlet-scarf/)<br>Scarlet Scarf | [![Sunday Sevens](frontend/artwork/snap/sundaysevens.png)](games/sunday-sevens/)<br>Sunday Sevens |  |
+
+Godot games (outside MAME, see [godot-games](godot-games/README.md)):
+
+| | | |
+|:--:|:--:|:--:|
+| [![Sunday Elevens](frontend/artwork/snap/sundayelevens.png)](godot-games/sunday-elevens/)<br>Sunday Elevens | [![Sunday Elevens V](frontend/artwork/snap/sundayelevensv.png)](godot-games/sunday-elevens-vertical/)<br>Sunday Elevens V | [![Scrapstorm V](frontend/artwork/snap/scrapstormv.png)](godot-games/scrapstorm-verticale/)<br>Scrapstorm V |
+
+The images are in-game captures kept in `frontend/artwork/snap/`; the menu and the cabinet use the same files.
+
 ## Game menu (Windows)
 
 Double-click `menu.pyw`: pick a game by its marquee and preview, Enter starts it in MAME, Esc quits. It needs Python with Pillow. Like every `play.cmd`, it uses only the MAME installed in `mame/` by `setup-mame.ps1`. It is driven by mouse and keyboard only.

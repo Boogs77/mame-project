@@ -2,6 +2,8 @@
 
 An original top-down squad shooter for the Sega Mega Drive. Lead three soldiers in tin helmets, blow up every hut and leave no foe standing. It borrows the general idea of the squad shooter genre; name, characters, graphics, sounds, maps and code are original.
 
+![Tin Sparrows screenshot](../../frontend/artwork/snap/tinsparrows.png)
+
 ## Play
 
 The ready-made ROM is [release/tinsparrows.bin](release/tinsparrows.bin). On Windows double-click `play.cmd`, or run:

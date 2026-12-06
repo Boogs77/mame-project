@@ -2,6 +2,8 @@
 
 An original top-down football game in the genre of Sensible Soccer: eleven a side, small players, a lot of pitch on screen, one button. It grew from [the Mega Drive Sunday Sevens](../../games/sunday-sevens/README.md) and runs natively on the cabinet in Godot 4.7 (not in MAME). Art is drawn by `tools/make_art.py`. Technical choices are those of Stefano's [Scrapstorm](https://github.com/stefanopattaro/scrapstorm-arcade), already running there:
 
+![Sunday Elevens screenshot](../../frontend/artwork/snap/sundayelevens.png)
+
 | | |
 |---|---|
 | Video | 320x240, integer scale to 640x480, 60 Hz, 31 kHz CRT, no mode change |

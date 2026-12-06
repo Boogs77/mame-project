@@ -2,6 +2,8 @@
 
 An original one-against-one head volley game for the Sega Mega Drive, in the spirit of late-1980s PC volley games, drawn with the four CGA colours (black, cyan, magenta, white). Characters, graphics, sounds and code are original.
 
+![Noggin Volley screenshot](../../frontend/artwork/snap/nogginvolley.png)
+
 ## Play
 
 The ready-made ROM is [release/nogginvolley.bin](release/nogginvolley.bin). On Windows double-click `play.cmd`.

@@ -2,6 +2,8 @@
 
 An original two-a-side beach volleyball game for the Sega Mega Drive. It follows the general idea of classic beach volleyball games; name, teams, graphics, sounds and code are original.
 
+![Dune Spikers screenshot](../../frontend/artwork/snap/dunespikers.png)
+
 ## Play
 
 The ready-made ROM is [release/dunespikers.bin](release/dunespikers.bin). On Windows double-click `play.cmd`.

@@ -2,6 +2,8 @@
 
 Vertical-screen copy of [Sunday Elevens](../sunday-elevens/README.md) (the eleven-a-side football game, genre of Sensible Soccer). Same game and rules. The pitch stands upright on a 240x320 screen with the goals at the top and bottom, as in that genre; the horizontal version shows the same pitch on a landscape 320x240 screen.
 
+![Sunday Elevens V screenshot](../../frontend/artwork/snap/sundayelevensv.png)
+
 **Method (same as [Scrapstorm V](../scrapstorm-verticale/README.md)):** the game (`main.tscn`) draws upright in a 240x320 SubViewport; `rotator.gd` shows it rotated by 90 degrees in a 320x240 frame that the project stretches 4x2 to 1280x480 (the vertical CRT, 15 kHz, tube on its side). Controls are not rotated: up is up. The game logic is unchanged; only `VIEW` and the title/HUD layout in `main.gd` differ. Options after `--`: `--windowed` (as before), `--rot=cw|ccw` (default ccw, to be confirmed on the cabinet), `--rotshot=file.png --frames=N`.
 
 **Keep it in step with the horizontal game:** every change to `godot-games/sunday-elevens` is made here too.

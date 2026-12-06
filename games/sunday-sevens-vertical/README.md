@@ -2,6 +2,8 @@
 
 Vertical-screen version of [Sunday Sevens](../sunday-sevens/) for the vertical cabinet: same game and rules, the pitch stands upright on a 224x320 screen with the goals at top and bottom, so you see much more of the pitch ahead. **MAME must run it with `-rol`** (`play.cmd` does); on a vertical monitor MAME already rotates games with `rol 1` in `mame.ini`.
 
+![Sunday Sevens V screenshot](../../frontend/artwork/snap/sundaysevensv.png)
+
 How: the game logic is unchanged and works on the upright pitch (the pad is not rotated). Only the drawing is rotated: `tools/make_assets.py` rotates the pitch and sprites by 90 degrees, `src/main.c` converts sprite and scroll positions, shows the HUD in two lines and uses a rotated font on a 28 x 40 text grid. Keep it in step with the horizontal game: a change to `games/sunday-sevens` is made here too.
 
 Tests: `tools/test_vertical.lua` (title, kick-off, run, shot) and `tools/test_demo.lua` (the computer plays; screenshot every 500 frames), both run with `mame genesis -rol -cart out/rom.bin -autoboot_script ...`. Not played by hand yet.

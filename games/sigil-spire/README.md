@@ -2,6 +2,8 @@
 
 An original isometric adventure for the Sega Mega Drive: five worlds of ten connected rooms floating in the night sky. Name, character, graphics, rooms, sounds and code are original.
 
+![Sigil Spire screenshot](../../frontend/artwork/snap/sigilspire.png)
+
 ## Play
 
 The ready-made ROM is [release/sigilspire.bin](release/sigilspire.bin). On Windows double-click `play.cmd`.

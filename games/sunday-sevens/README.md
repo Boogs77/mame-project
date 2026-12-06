@@ -2,6 +2,8 @@
 
 An original seven-a-side football game seen from above for the Sega Mega Drive, in the genre of fast top-down football games. Name, teams, graphics, sounds and code are our own. Work in progress.
 
+![Sunday Sevens screenshot](../../frontend/artwork/snap/sundaysevens.png)
+
 ## Play
 
 The ready-made ROM is [release/sundaysevens.bin](release/sundaysevens.bin). On Windows double-click `play.cmd` or use the game menu.

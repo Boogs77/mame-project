@@ -75,3 +75,11 @@ To build the games, run `powershell -ExecutionPolicy Bypass -File setup-sgdk.ps1
 1. Extract [SGDK 2.11](https://github.com/Stephane-D/SGDK/releases/tag/v2.11) into `tools/sgdk/`.
 2. Extract a Java 21 runtime (for example Eclipse Temurin JRE) into `tools/jre/`.
 3. Install Python 3 with Pillow (Scarlet Scarf also needs NumPy).
+
+## License
+
+The code, graphics and documentation of this repository are under the [MIT License](LICENSE), except where noted:
+
+- The ROMs are built with [SGDK](https://github.com/Stephane-D/SGDK) (MIT License).
+- [Scarlet Scarf](games/scarlet-scarf/) uses motion capture data from the [CMU Graphics Lab Motion Capture Database](http://mocap.cs.cmu.edu/) (free for all uses, not to be resold directly; see its [README](games/scarlet-scarf/mocap/README.md)).
+- [Scrapstorm V](godot-games/scrapstorm-verticale/) is a working copy of [Scrapstorm](https://github.com/stefanopattaro/scrapstorm-arcade) by Stefano (`stefanopattaro`), used with his consent; its license is the one of that repository.

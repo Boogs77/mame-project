@@ -4,7 +4,7 @@ Working copy of Scrapstorm 0.2 (`stefanopattaro/scrapstorm-arcade`, commit `0ed9
 
 ## Rule: keep it in step with the horizontal game
 
-Whenever the horizontal Scrapstorm changes (Stefano's repository, or the changes made together with Marco), the same change is made here, adapted to 240x320. Stefano's project itself is never edited from this repository. Layout constants live at the top of `world.gd` (`W`, `H`, `CX`, `DY`, `YMIN`, `YMAX`, `XMIN`, `XMAX`) and `hud.gd` (`L`, `R`, `BOT`, `CX`, `DY`). Last horizontal commit mirrored: `0ed9eef`.
+Whenever the horizontal Scrapstorm changes (Stefano's repository, or the changes made together with Marco), the same change is made here, adapted to 240x320. Stefano's project itself is never edited from this repository. Layout constants live at the top of `world.gd` (`W`, `H`, `CX`, `DY`, `YMIN`, `YMAX`, `XMIN`, `XMAX`) and `hud.gd` (`L`, `R`, `BOT`, `CX`, `DY`). The last horizontal commit mirrored is in `MIRRORED_COMMIT`; the session start hook (`sync/session-sync.ps1`) reports new commits from Stefano's repository, and Claude ports them.
 
 ## State (6/12/2026)
 

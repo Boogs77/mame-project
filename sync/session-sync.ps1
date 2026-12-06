@@ -34,6 +34,28 @@ function Sync-Repo($path) {
 Sync-Repo $Repo
 Sync-Repo (Join-Path (Split-Path $Repo -Parent) 'Classic Arcade')
 
+# Scrapstorm V mirrors the horizontal Scrapstorm by Stefano (stefanopattaro/scrapstorm-arcade).
+# This only reports: porting the new commits to godot-games\scrapstorm-verticale is done by Claude
+# in the session, then MIRRORED_COMMIT is updated. The clone sits next to this repository and is
+# only pulled (fast-forward), never edited.
+$up = Join-Path (Split-Path $Repo -Parent) 'scrapstorm-arcade'
+$mirrorFile = Join-Path $Repo 'godot-games\scrapstorm-verticale\MIRRORED_COMMIT'
+if (Test-Path $mirrorFile) {
+    if (-not (Test-Path (Join-Path $up '.git'))) {
+        '- Scrapstorm V: manca il clone di Stefano (scrapstorm-arcade accanto a questo repository): clonarlo da GitHub per controllare le novita''.'
+    } else {
+        git -C $up pull --ff-only --quiet 2>$null | Out-Null
+        $mirrored = (Get-Content $mirrorFile -Raw).Trim()
+        $new = @(git -C $up log --oneline "$mirrored..HEAD" 2>$null)
+        if ($new.Count -gt 0) {
+            "- Scrapstorm V: Stefano ha $($new.Count) commit nuovi nell'orizzontale dall'ultimo riportato ($($mirrored.Substring(0,7))). Riportare le modifiche nel verticale (godot-games/scrapstorm-verticale/game, 240x320), aggiornare MIRRORED_COMMIT e proporre commit a Marco:"
+            $new | ForEach-Object { "    $_" }
+        } else {
+            '- Scrapstorm V: allineato con l''orizzontale di Stefano.'
+        }
+    }
+}
+
 $tools = [ordered]@{
     'MAME'    = 'mame\mame0289b_x64\mame.exe'
     'SGDK'    = 'tools\sgdk\makefile.gen'

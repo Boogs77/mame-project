@@ -13,6 +13,12 @@ const KEYS := [
 const BUTTONS := [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN, JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT,
 	JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_START, JOY_BUTTON_BACK]
 
+# One shared joystick (the Whirlwind board of the vertical cabinet): player 2 arrives as extra buttons of device 0.
+# The launcher maps them onto buttons the game never uses: paddle1-4 = up/down/left/right, left/right stick = A/B,
+# misc1 = Start, touchpad = coin. Used only when no second joystick is connected (the Mostro has two).
+const BUTTONS_SHARED_P2 := [JOY_BUTTON_PADDLE1, JOY_BUTTON_PADDLE2, JOY_BUTTON_PADDLE3, JOY_BUTTON_PADDLE4,
+	JOY_BUTTON_LEFT_STICK, JOY_BUTTON_RIGHT_STICK, JOY_BUTTON_MISC1, JOY_BUTTON_TOUCHPAD]
+
 var free_play := false
 var coins_per_credit := 1
 var demo_sound := false
@@ -63,7 +69,8 @@ static func log_line(text: String) -> void:
 func read_pad(player: int) -> int:
 	var joy := 0
 	for k in BITS.size():
-		if Input.is_physical_key_pressed(KEYS[player][k]) or Input.is_joy_button_pressed(player, BUTTONS[k]):
+		if Input.is_physical_key_pressed(KEYS[player][k]) or Input.is_joy_button_pressed(player, BUTTONS[k]) \
+				or (player == 1 and Input.get_connected_joypads().size() == 1 and Input.is_joy_button_pressed(0, BUTTONS_SHARED_P2[k])):
 			joy |= BITS[k]
 	var stick := Vector2(Input.get_joy_axis(player, JOY_AXIS_LEFT_X), Input.get_joy_axis(player, JOY_AXIS_LEFT_Y))
 	if stick.x < -0.5: joy |= BTN_LEFT
@@ -76,7 +83,11 @@ func read_pad(player: int) -> int:
 static func wants_quit() -> bool:
 	if Input.is_physical_key_pressed(KEY_ESCAPE):
 		return true
-	for device in Input.get_connected_joypads():
+	var pads := Input.get_connected_joypads()
+	# one shared joystick (Whirlwind): its exit combination arrives as a single button, mapped to guide by the launcher
+	if pads.size() == 1 and Input.is_joy_button_pressed(pads[0], JOY_BUTTON_GUIDE):
+		return true
+	for device in pads:
 		if Input.is_joy_button_pressed(device, JOY_BUTTON_LEFT_SHOULDER) and Input.is_joy_button_pressed(device, JOY_BUTTON_RIGHT_SHOULDER):
 			return true
 	return false

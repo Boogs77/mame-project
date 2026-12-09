@@ -244,7 +244,11 @@ func _continue_tick() -> void:
 ## Uscita dal joypad: le due spalle premute insieme, come l'uscita di MAME sul cabinato
 ## (pulsanti 7 + 8 dell'encoder, mappati su spalla sinistra e destra da scrapstorm.sh).
 func _joy_quit() -> bool:
-	for dev in Input.get_connected_joypads():
+	# un solo joystick (Whirlwind): la sua combinazione di uscita arriva come un solo pulsante, mappato su guide da scrapstorm-v.sh
+	var pads := Input.get_connected_joypads()
+	if pads.size() == 1 and Input.is_joy_button_pressed(pads[0], JOY_BUTTON_GUIDE):
+		return true
+	for dev in pads:
 		if Input.is_joy_button_pressed(dev, JOY_BUTTON_LEFT_SHOULDER) \
 				and Input.is_joy_button_pressed(dev, JOY_BUTTON_RIGHT_SHOULDER):
 			return true

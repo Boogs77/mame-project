@@ -33,6 +33,7 @@ function Sync-Repo($path) {
 '[allineamento PC] Eseguito all''avvio della sessione:'
 Sync-Repo $Repo
 Sync-Repo (Join-Path (Split-Path $Repo -Parent) 'Classic Arcade')
+Sync-Repo (Join-Path (Split-Path $Repo -Parent) 'Scuola')
 
 # Scrapstorm V mirrors the horizontal Scrapstorm by Stefano (stefanopattaro/scrapstorm-arcade).
 # This only reports: porting the new commits to godot-games\scrapstorm-verticale is done by Claude

@@ -25,6 +25,16 @@
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
+# Mappatura SDL della Whirlwind (un solo joystick USB, "Raspberry Pi Pico", per tutti e due i giocatori),
+# presa dalla mappatura di MAME (cfg/default.cfg, JOYCODE_1_BUTTONn = b(n-1)); come per il "Mostro" ma per questa scheda.
+#   P1: su b2, giu b3, sinistra b4, destra b5 | pulsanti 1,2,3 = b6,b7,b8 -> A,B,X | Start P1 b0 | gettone b22
+#   uscita (Start P1 tenuto + Start P2, MAME UI_CANCEL) = b26 -> guide (il gioco esce con guide se c e un solo joystick)
+# Il giocatore 2 NON e' mappabile qui: i giochi leggono P2 dal dispositivo 1, che non esiste (vedi nota nel report).
+if [ -z "$SDL_GAMECONTROLLERCONFIG" ]; then
+  SDL_GAMECONTROLLERCONFIG="0300421b8a2e00000f00000011010000,Whirlwind (Raspberry Pi Pico),a:b6,b:b7,x:b8,dpup:b2,dpdown:b3,dpleft:b4,dpright:b5,start:b0,back:b22,guide:b26,platform:Linux,"
+  export SDL_GAMECONTROLLERCONFIG
+fi
+
 # Joystick: la Whirlwind e' UN SOLO joystick USB per tutti e due i giocatori; direzioni e pulsanti
 # sono pulsanti, non assi (guida_cabinato_verticale.md, 6.3). La mappatura SDL dei Project Monster
 # del "Mostro" qui NON vale e non e' stata scritta: serve il GUID della Whirlwind, da leggere sul

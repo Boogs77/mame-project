@@ -14,11 +14,13 @@
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-# SDL mapping of the cabinet joysticks (two identical units, one per player), raw numbering:
-#   b0 button 1 -> A      b1 button 2 -> B      b4 button 3 -> X      b2 button 4 -> Y
-#   b14 START -> Start    b15 COIN -> Back      b6 + b7 exit -> left + right shoulder
+# Mappatura SDL della Whirlwind (un solo joystick USB, "Raspberry Pi Pico", per tutti e due i giocatori),
+# presa dalla mappatura di MAME (cfg/default.cfg, JOYCODE_1_BUTTONn = b(n-1)); come per il "Mostro" ma per questa scheda.
+#   P1: su b2, giu b3, sinistra b4, destra b5 | pulsanti 1,2,3 = b6,b7,b8 -> A,B,X | Start P1 b0 | gettone b22
+#   uscita (Start P1 tenuto + Start P2, MAME UI_CANCEL) = b26 -> guide (il gioco esce con guide se c e un solo joystick)
+#   P2 (stesso dispositivo): su b12, giu b13, sinistra b14, destra b15, pulsanti b16,b17, Start b1, gettone b23 -> paddle1-4, leftstick, rightstick, misc1, touchpad (letti da cabinet.gd)
 if [ -z "$SDL_GAMECONTROLLERCONFIG" ]; then
-  SDL_GAMECONTROLLERCONFIG="0300dffad80400005e00000011010000,Diego & Stefano Project Monster Joystick,a:b0,b:b1,x:b4,y:b2,back:b15,start:b14,leftshoulder:b6,rightshoulder:b7,leftx:a0,lefty:a1,platform:Linux,"
+  SDL_GAMECONTROLLERCONFIG="0300421b8a2e00000f00000011010000,Whirlwind (Raspberry Pi Pico),a:b6,b:b7,x:b8,dpup:b2,dpdown:b3,dpleft:b4,dpright:b5,start:b0,back:b22,paddle1:b12,paddle2:b13,paddle3:b14,paddle4:b15,leftstick:b16,rightstick:b17,misc1:b1,touchpad:b23,guide:b26,platform:Linux,"
   export SDL_GAMECONTROLLERCONFIG
 fi
 

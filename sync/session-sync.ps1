@@ -7,15 +7,23 @@ param([Parameter(Mandatory = $true)][string]$Repo)
 $ErrorActionPreference = 'Continue'
 $env:GIT_TERMINAL_PROMPT = '0'
 
+# Fetch + merge instead of pull: other startup hooks pull the same repositories in parallel,
+# and two writers of FETCH_HEAD make pull fail with "Cannot fast-forward to multiple branches".
+function Update-Repo($path) {
+    $out = git -C $path fetch --quiet --no-write-fetch-head 2>&1
+    if ($LASTEXITCODE -ne 0) { return $out }
+    git -C $path merge --ff-only --quiet '@{u}' 2>&1
+}
+
 function Sync-Repo($path) {
     $name = Split-Path $path -Leaf
     if (-not (Test-Path (Join-Path $path '.git'))) { "- ${name}: non presente su questo PC."; return }
     $before = git -C $path rev-parse --short HEAD
-    $output = git -C $path pull --ff-only --quiet 2>&1
+    $output = Update-Repo $path
     if ($LASTEXITCODE -ne 0) {
         # Another startup hook may be pulling the same repository: try once more.
         Start-Sleep -Seconds 3
-        $output = git -C $path pull --ff-only --quiet 2>&1
+        $output = Update-Repo $path
     }
     $failed = $LASTEXITCODE -ne 0
     $after = git -C $path rev-parse --short HEAD
@@ -45,7 +53,7 @@ if (Test-Path $mirrorFile) {
     if (-not (Test-Path (Join-Path $up '.git'))) {
         '- Scrapstorm V: manca il clone di Stefano (scrapstorm-arcade accanto a questo repository): clonarlo da GitHub per controllare le novita''.'
     } else {
-        git -C $up pull --ff-only --quiet 2>$null | Out-Null
+        Update-Repo $up | Out-Null
         $mirrored = (Get-Content $mirrorFile -Raw).Trim()
         $new = @(git -C $up log --oneline "$mirrored..HEAD" 2>$null)
         if ($new.Count -gt 0) {

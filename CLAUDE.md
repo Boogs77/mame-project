@@ -55,3 +55,4 @@ Game descriptions and tool setup: [README.md](README.md).
 State, history and personal notes are kept in a private file next to this repository, synced with the cabinet notes. It is imported here when present:
 
 @../Classic Arcade/mame-project-notes.md
+- **A ogni avvio di sessione chiedi su quale PC ti trovi** (portatile di Marco `laptop-lenovo`, fisso di Marco `DESKTOP-VER`, PC di Stefano o altro), prima di installare hook, toccare la configurazione o scrivere il PC nel log. `hostname` serve a proporre la risposta, non a saltare la domanda.

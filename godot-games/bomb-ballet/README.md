@@ -24,7 +24,9 @@ never tried on the cabinet.
 
 ## Play
 
-`play.cmd` (needs Godot, see [setup](../README.md#setup-on-each-pc)).
+On Windows double-click `play.cmd`. The first time it downloads Godot if it is missing (a large download,
+export templates included) and imports the art and sounds. Without git: download the ZIP of the repository from
+GitHub (Code > Download ZIP), extract it all, then open `godot-games/bomb-ballet/play.cmd`.
 
 | Action | Keyboard | Pad |
 |---|---|---|

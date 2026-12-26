@@ -7,6 +7,7 @@ Games made with Godot 4.7 live here, one folder per game. They run natively on W
 - [sunday-elevens](sunday-elevens/) - eleven-a-side football, made for the cabinet; not yet tried there.
 - [sunday-elevens-vertical](sunday-elevens-vertical/) - the same game for the vertical screen.
 - [scrapstorm-verticale](scrapstorm-verticale/) - vertical working copy of Scrapstorm.
+- [bomb-ballet](bomb-ballet/) - original vertical bomb-collecting platformer; movement test only.
 
 | | | |
 |:--:|:--:|:--:|

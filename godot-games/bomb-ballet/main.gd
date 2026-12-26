@@ -1,7 +1,8 @@
 extends Node2D
 ## Bomb Ballet: collect the bombs, dodge the enemies.
 ## Options after "--": --autotest=<dir> lets a bot play (screenshots saved there),
-## --god makes the bot invulnerable.
+## --god makes the bot invulnerable, --players=2 starts it with two players,
+## --stage=<n> starts from that stage.
 
 const Levels = preload("res://levels.gd")
 const Places = preload("res://places.gd")
@@ -48,6 +49,12 @@ var frozen := 0.0
 var chain := 0
 var popups: Array = []       # {pos, text, age}
 var bonus := 0
+var players: Array = []      # saved state of each player; the one playing is in the variables above
+var current := 0
+var choice := 1              # players picked on the title screen
+var _stick_was := false
+var _bot_players := 1
+var _bot_stage := 1
 
 var pos := Vector2(120, FLOOR)   # feet
 var vel := Vector2.ZERO
@@ -88,6 +95,10 @@ func _ready() -> void:
 			_auto = a.trim_prefix("--autotest=")
 		elif a == "--god":
 			_god = true
+		elif a.begins_with("--players="):
+			_bot_players = clampi(int(a.trim_prefix("--players=")), 1, 2)
+		elif a.begins_with("--stage="):
+			_bot_stage = maxi(1, int(a.trim_prefix("--stage=")))
 	_load_stage()
 
 
@@ -131,14 +142,52 @@ func _reset_positions() -> void:
 	spawn_clock = 1.0
 
 
-func _new_game() -> void:
+func _new_game(count: int) -> void:
 	score = 0
 	lives = 3
-	stage = 1
+	stage = _bot_stage
 	next_extra = 30000
+	current = 0
 	_load_stage()
+	players.clear()
+	for i in count:
+		players.append(_save_player())
 	_set_state(READY)
 	_sfx("start")
+
+
+func _save_player() -> Dictionary:
+	return {"score": score, "lives": lives, "stage": stage, "next_extra": next_extra,
+		"bombs": bombs.duplicate(true), "lit": lit, "lit_count": lit_count, "power": power}
+
+
+## Brings back a player's game: same stage, same bombs still to take.
+func _load_player(i: int) -> void:
+	current = i
+	var p: Dictionary = players[i]
+	score = p.score
+	lives = p.lives
+	stage = p.stage
+	next_extra = p.next_extra
+	_load_stage()
+	bombs = p.bombs.duplicate(true)
+	lit = p.lit
+	lit_count = p.lit_count
+	power = p.power
+
+
+## After a life is lost (or a game over): whose turn is it?
+func _next_turn() -> void:
+	players[current] = _save_player()
+	var other := 1 - current
+	if players.size() > 1 and players[other].lives > 0:
+		_load_player(other)
+	elif lives <= 0:
+		_set_state(TITLE)
+		return
+	else:
+		_reset_positions()
+	_set_state(READY)
 
 
 # ---------------------------------------------------------------- input
@@ -147,21 +196,28 @@ func _held(keys: Array, pad: int) -> bool:
 	for k in keys:
 		if Input.is_physical_key_pressed(k):
 			return true
-	return Input.is_joy_button_pressed(0, pad)
+	# either pad, so that each player can have one
+	return Input.is_joy_button_pressed(0, pad) or Input.is_joy_button_pressed(1, pad)
+
+
+func _stick(axis: int) -> float:
+	var a := Input.get_joy_axis(0, axis)
+	var b := Input.get_joy_axis(1, axis)
+	return a if absf(a) > absf(b) else b
 
 
 func _read_input() -> Dictionary:
 	if _auto != "":
 		return _bot_input()
 	var x := 0.0
-	if _held([KEY_LEFT], JOY_BUTTON_DPAD_LEFT) or Input.get_joy_axis(0, JOY_AXIS_LEFT_X) < -0.5:
+	if _held([KEY_LEFT], JOY_BUTTON_DPAD_LEFT) or _stick(JOY_AXIS_LEFT_X) < -0.5:
 		x -= 1.0
-	if _held([KEY_RIGHT], JOY_BUTTON_DPAD_RIGHT) or Input.get_joy_axis(0, JOY_AXIS_LEFT_X) > 0.5:
+	if _held([KEY_RIGHT], JOY_BUTTON_DPAD_RIGHT) or _stick(JOY_AXIS_LEFT_X) > 0.5:
 		x += 1.0
 	return {
 		"x": x,
-		"up": _held([KEY_UP], JOY_BUTTON_DPAD_UP) or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) < -0.5,
-		"down": _held([KEY_DOWN], JOY_BUTTON_DPAD_DOWN) or Input.get_joy_axis(0, JOY_AXIS_LEFT_Y) > 0.5,
+		"up": _held([KEY_UP], JOY_BUTTON_DPAD_UP) or _stick(JOY_AXIS_LEFT_Y) < -0.5,
+		"down": _held([KEY_DOWN], JOY_BUTTON_DPAD_DOWN) or _stick(JOY_AXIS_LEFT_Y) > 0.5,
 		"jump": _held([KEY_CTRL, KEY_SPACE, KEY_Z], JOY_BUTTON_A),
 	}
 
@@ -216,8 +272,19 @@ func _physics_process(delta: float) -> void:
 
 	match state:
 		TITLE:
-			if pressed or _held([KEY_1, KEY_ENTER], JOY_BUTTON_START):
-				_new_game()
+			var stick: bool = inp.up or inp.down
+			if stick and not _stick_was:
+				choice = 1 if inp.up else 2
+			_stick_was = stick
+			if _auto != "":
+				if pressed:
+					_new_game(_bot_players)
+			elif Input.is_physical_key_pressed(KEY_2):
+				_new_game(2)
+			elif Input.is_physical_key_pressed(KEY_1):
+				_new_game(1)
+			elif clock > 0.5 and (pressed or _held([KEY_ENTER], JOY_BUTTON_START)):
+				_new_game(choice)
 		READY:
 			if clock > 1.8:
 				_set_state(PLAY)
@@ -232,8 +299,7 @@ func _physics_process(delta: float) -> void:
 			pos.y = minf(pos.y + vel.y * delta, FLOOR)
 			if clock > 1.8:
 				if lives > 0:
-					_reset_positions()
-					_set_state(READY)
+					_next_turn()
 				else:
 					best = maxi(best, score)
 					_set_state(OVER)
@@ -246,7 +312,7 @@ func _physics_process(delta: float) -> void:
 				_sfx("start")
 		OVER:
 			if clock > 4.0 or (clock > 1.0 and pressed):
-				_set_state(TITLE)
+				_next_turn()
 
 	for p in popups:
 		p.age += delta
@@ -488,7 +554,10 @@ func _draw() -> void:
 		_text(110, "BOMB BALLET", Color(1, 0.8, 0.25), 28)
 		_text(150, "Collect the bombs.")
 		_text(164, "Take the lit ones for a bonus.", Color(1, 0.6, 0.5))
-		_text(210, "PRESS JUMP", Color.WHITE if int(time * 2.0) % 2 == 0 else Color(1, 1, 1, 0.2), 14)
+		var blink := Color.WHITE if int(time * 2.0) % 2 == 0 else Color(1, 1, 1, 0.35)
+		_text(200, "1 PLAYER", blink if choice == 1 else Color(0.5, 0.5, 0.65), 14)
+		_text(218, "2 PLAYERS", blink if choice == 2 else Color(0.5, 0.5, 0.65), 14)
+		_text(236, "UP / DOWN, THEN JUMP", Color(0.75, 0.75, 0.9), 8)
 		_text(250, "Music: public domain classics", Color(0.6, 0.6, 0.75), 8)
 		_text(16, "HI %d" % best, Color(1, 0.8, 0.25))
 		return
@@ -521,7 +590,7 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, p.pos + Vector2(-20, -8 - p.age * 14.0), p.text,
 			HORIZONTAL_ALIGNMENT_CENTER, 40, 8, Color(1, 0.95, 0.5))
 
-	draw_string(ThemeDB.fallback_font, Vector2(4, 11), "%06d" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
+	draw_string(ThemeDB.fallback_font, Vector2(4, 11), "%dP %06d" % [current + 1, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 10)
 	_text(11, "STAGE %d" % stage, Color(0.6, 0.9, 1.0))
 	draw_string(ThemeDB.fallback_font, Vector2(0, 11), "HI %06d" % maxi(best, score),
 		HORIZONTAL_ALIGNMENT_RIGHT, W - 4, 10, Color(1, 0.8, 0.25))
@@ -536,11 +605,15 @@ func _draw() -> void:
 			_text(150, "STAGE %d - READY" % stage, Color(1, 0.8, 0.25), 14)
 			_text(168, Places.NAMES[(stage - 1) % Places.NAMES.size()])
 			_text(184, TUNES[(stage - 1) % TUNES.size()], Color(0.75, 0.75, 0.9), 8)
+			if players.size() > 1:
+				_text(128, "PLAYER %d" % (current + 1), Color.WHITE, 16)
 		CLEAR:
 			_text(150, "STAGE CLEAR", Color(1, 0.8, 0.25), 16)
 			_text(168, "LIT BOMBS %d  BONUS %d" % [lit_count, bonus])
 		OVER:
 			_text(150, "GAME OVER", Color(1, 0.4, 0.4), 20)
+			if players.size() > 1:
+				_text(128, "PLAYER %d" % (current + 1), Color.WHITE, 16)
 
 
 # ---------------------------------------------------------------- test
@@ -551,8 +624,8 @@ func _autotest() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("%s/s%03d.png" % [_auto, _shots])
 	if _ticks % 600 == 0:
-		print("t=%ds stage=%d lives=%d score=%d left=%d lit=%d enemies=%d state=%d" % [_ticks / 60, stage,
+		print("t=%ds player=%d stage=%d lives=%d score=%d left=%d lit=%d enemies=%d state=%d" % [_ticks / 60, current + 1, stage,
 			lives, score, bombs.filter(func(b): return not b.taken).size(), lit_count, enemies.size(), state])
-	if _ticks >= 60 * 300 or stage > 6 or state == OVER:
+	if _ticks >= 60 * 300 or stage > _bot_stage + 5 or (state == OVER and players.all(func(p): return p.lives <= 0)):
 		print("END stage=%d score=%d ticks=%d state=%d" % [stage, score, _ticks, state])
 		get_tree().quit()

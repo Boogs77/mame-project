@@ -7,12 +7,11 @@ Name, character, graphics, levels and music arrangements are our own.
 
 ## Status
 
-Playable: title, 5 stage layouts, 30 backgrounds (one place of the world per stage), bombs with lit-fuse bonus, three kinds of enemy, freeze orb and coins,
-3 lives with extra lives, six music tunes and sound effects. After stage 5 the layouts repeat, faster.
+Playable: title with 1 or 2 players, 30 stage layouts, 30 backgrounds (one place of the world per stage), bombs with lit-fuse bonus, three kinds of enemy, freeze orb and coins,
+3 lives with extra lives, six music tunes and sound effects. After stage 30 they repeat, faster.
 Character and movement approved by Marco on 26/12.
 
-Missing: 25 more stage layouts, two players taking turns, saved high score,
-cabinet rotation and coins. Tested on Windows with a scripted bot; balance not yet judged by hand,
+Missing: saved high score, cabinet rotation and coins. Tested on Windows with a scripted bot; balance not yet judged by hand,
 never tried on the cabinet.
 
 ## Plan
@@ -36,7 +35,8 @@ never tried on the cabinet.
 | Stop rising / slow the fall | press jump again in the air | |
 | Glide | hold jump while falling | |
 
-Jump also starts the game.
+On the title choose with up / down and press jump (or keys 1 and 2).
+With two players they take turns at every lost life; each keeps their own stage, bombs and score.
 
 ## Rules
 
@@ -59,5 +59,5 @@ Six tunes, one per stage in turn, our own 8 bit arrangements of public domain cl
 
 - `tools/make_assets.py` (Python with Pillow) rebuilds the sprites, `tools/make_audio.py` the audio,
   `tools/make_backgrounds.py` the backgrounds.
-- `tools/check_levels.py` checks the stage layouts.
-- `... -- --autotest=<folder> [--god]` lets a bot play and saves screenshots.
+- `tools/check_levels.py` checks the stage layouts (`--sheet` draws `preview/stages.png`).
+- `... -- --autotest=<folder> [--god] [--players=2] [--stage=N]` lets a bot play and saves screenshots.

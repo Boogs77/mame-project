@@ -1,6 +1,6 @@
 """Build the hero sprite sheet (art/hero.png). Frames are 24x24, facing right."""
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageDraw
 
 PAL = {
     "k": (20, 16, 40), "s": (246, 190, 148), "h": (120, 52, 30), "H": (170, 82, 40),
@@ -91,8 +91,64 @@ def frame(legs, cape, bob):
     return outline(img)
 
 
+# 16x16 things: two frames each, in this order in art/things.png
+THINGS = ["walker", "drone", "spinner", "bomb", "lit", "orb", "coin"]
+
+
+def thing(name, f):
+    img = Image.new("RGBA", (16, 16))
+    d = ImageDraw.Draw(img)
+    k = PAL["k"]
+    if name == "walker":  # wind-up tin soldier
+        d.rectangle((4, 4, 11, 11), fill=(150, 165, 190), outline=k)
+        d.rectangle((5, 1, 10, 4), fill=(120, 200, 90), outline=k)
+        d.point([(6, 6), (9, 6)], fill=(255, 60, 60))
+        d.line((6, 9, 9, 9), fill=k)
+        for x in ((4, 9) if f == 0 else (5, 8)):
+            d.rectangle((x, 12, x + 2, 15), fill=(90, 100, 130), outline=k)
+    elif name == "drone":  # one-eyed flying saucer
+        d.ellipse((1, 5, 14, 12), fill=(176, 90, 220), outline=k)
+        d.ellipse((4, 2, 11, 9), fill=(220, 160, 255), outline=k)
+        d.rectangle((7, 5, 8, 6), fill=k)
+        for x in ((3, 7, 11) if f == 0 else (5, 9, 13)):
+            d.point((x, 10), fill=PAL["g"])
+        d.line((5 + f, 13, 5 + f, 14), fill=PAL["c"])
+        d.line((10 - f, 13, 10 - f, 14), fill=PAL["c"])
+    elif name == "spinner":  # spiked wheel
+        ray = ((8, 0), (8, 15), (0, 8), (15, 8)) if f == 0 else ((2, 2), (13, 13), (2, 13), (13, 2))
+        for r in ray:
+            d.line((8, 8) + r, fill=(230, 240, 250), width=2)
+        d.ellipse((3, 3, 12, 12), fill=(240, 120, 40), outline=k)
+        d.ellipse((6, 6, 9, 9), fill=PAL["g"], outline=k)
+    elif name in ("bomb", "lit"):
+        d.ellipse((3, 5, 12, 14), fill=(60, 70, 110) if name == "bomb" else (190, 40, 60), outline=k)
+        d.rectangle((6, 3, 9, 5), fill=(160, 165, 185), outline=k)
+        d.line((5, 7, 6, 7), fill=PAL["w"])
+        d.line((8, 3, 11, 1), fill=(210, 180, 120))
+        if name == "lit":
+            spark = ((11, 0), (13, 1), (12, 3), (10, 1)) if f == 0 else ((12, 0), (14, 2), (10, 0), (13, 3))
+            d.point(spark, fill=PAL["g"])
+            d.point((12, 1), fill=PAL["w"])
+    elif name == "orb":
+        d.ellipse((1, 1, 14, 14), fill=(60, 190, 255) if f == 0 else (150, 240, 255), outline=k)
+        d.line((8, 3, 8, 12), fill=PAL["w"])
+        d.line((3, 8, 12, 8), fill=PAL["w"])
+        d.line((5, 5, 11, 11), fill=PAL["w"])
+        d.line((11, 5, 5, 11), fill=PAL["w"])
+    else:  # coin
+        x0, x1 = (3, 12) if f == 0 else (5, 10)
+        d.ellipse((x0, 2, x1, 13), fill=PAL["y"], outline=k)
+        d.line((8, 5, 8, 10), fill=PAL["w"])
+    return img
+
+
 def main():
     art = Path(__file__).resolve().parent.parent / "art"
+    things = Image.new("RGBA", (32 * len(THINGS), 16))
+    for i, name in enumerate(THINGS):
+        for f in (0, 1):
+            things.paste(thing(name, f), (i * 32 + f * 16, 0))
+    things.save(art / "things.png")
     sheet = Image.new("RGBA", (SIZE * len(FRAMES), SIZE))
     for i, (_, legs, cape, bob) in enumerate(FRAMES):
         sheet.paste(frame(legs, cape, bob), (i * SIZE, 0))
